@@ -9,9 +9,9 @@ export function coverFor(media: MediaItem[], recipeId: string): MediaItem | unde
 }
 
 /** Original dish photo, or an honest placeholder («Foto offen»). */
-export function RecipePhoto({ item, alt, className, label }: { item?: MediaItem; alt: string; className?: string; label?: string }) {
+export function RecipePhoto({ item, alt, className, label, eager }: { item?: MediaItem; alt: string; className?: string; label?: string; eager?: boolean }) {
   if (item?.url) {
-    return <img src={item.url} alt={alt} loading="lazy" className={cn("h-full w-full bg-sunken object-cover", className)} />;
+    return <img src={item.url} alt={alt} loading={eager ? "eager" : "lazy"} className={cn("h-full w-full bg-sunken object-cover", className)} />;
   }
   return (
     <div className={cn("relative flex items-center justify-center overflow-hidden bg-sunken", className)}>

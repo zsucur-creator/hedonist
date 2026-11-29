@@ -249,7 +249,7 @@ function RecipeView({
         <div className="flex flex-col gap-3">
           <figure>
             <div className="relative overflow-hidden rounded-lg">
-              <RecipePhoto item={shown} alt={shown?.caption ?? recipe.title} className="aspect-[4/3] lg:aspect-[5/4]" label="Originalfoto offen" />
+              <RecipePhoto key={shown?.id} item={shown} alt={shown?.caption ?? recipe.title} eager className="aspect-[4/3] lg:aspect-[5/4]" label="Originalfoto offen" />
               {isAi(shown?.caption) && <span className="absolute left-3 top-3 rounded-sm bg-background/90 px-2 py-0.5 text-[11px] font-medium">KI-generiert</span>}
             </div>
             {shown?.caption && <figcaption className="mt-1.5 text-[12px] text-muted">{shown.caption}</figcaption>}
@@ -259,7 +259,7 @@ function RecipeView({
               {photos.map((p) => (
                 <div key={p.id} className="group relative shrink-0">
                   <button type="button" onClick={() => setShownId(p.id)} title={p.caption} aria-label={p.caption ?? "Foto anzeigen"} className="block">
-                    <RecipePhoto item={p} alt="" className={cn("size-20 rounded-md", p.id === shown?.id && "ring-2 ring-gold")} />
+                    <RecipePhoto item={p} alt="" eager className={cn("size-20 rounded-md", p.id === shown?.id && "ring-2 ring-gold")} />
                   </button>
                   {isAi(p.caption) && <span className="pointer-events-none absolute left-1 top-1 rounded-sm bg-background/90 px-1 text-[9.5px] font-medium">KI</span>}
                   <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 p-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
