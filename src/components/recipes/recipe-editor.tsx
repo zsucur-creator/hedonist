@@ -134,7 +134,7 @@ function EditorForm({ existing }: { existing?: Recipe }) {
           <Input value={recipe.originalTitle ?? ""} onChange={(e) => setR({ originalTitle: txt(e.target.value) })} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Kategorie">
+          <Field label="Kategorie (Menü)">
             <select value={recipe.category ?? ""} onChange={(e) => setR({ category: txt(e.target.value) })} className={small}>
               <option value="">– offen –</option>
               {[...new Set([...(recipe.category && !CATEGORIES.includes(recipe.category as never) ? [recipe.category] : []), ...CATEGORIES])].map((c) => (
@@ -142,7 +142,7 @@ function EditorForm({ existing }: { existing?: Recipe }) {
               ))}
             </select>
           </Field>
-          <Field label="Unterkategorie" hint="z. B. Pasta, Bruschetta, Fisch">
+          <Field label="Unterkategorie" hint="Nur zur Information, z. B. Hauptgang, Bruschetta, Apéro">
             <Input value={recipe.subcategory ?? ""} onChange={(e) => setR({ subcategory: txt(e.target.value) })} />
           </Field>
           <Field label="Küche / Herkunft">

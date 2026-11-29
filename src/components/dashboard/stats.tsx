@@ -3,8 +3,8 @@ import { formatCHF } from "@/lib/format";
 
 export function StatsStrip({ stats, year }: { stats: Stats; year: number }) {
   const items = [
-    { label: "Rezepte", value: String(stats.recipes), hint: `${stats.byStatus.final} final · ${stats.byStatus.tested} getestet` },
-    { label: "In Entwicklung", value: String(stats.byStatus.development + stats.byStatus.idea), hint: stats.byStatus.idea === 1 ? "davon 1 Idee" : `davon ${stats.byStatus.idea} Ideen` },
+    { label: "Rezepte", value: String(stats.recipes), hint: `${stats.byStatus.final} freigegeben${stats.byStatus.tested ? ` · ${stats.byStatus.tested} getestet` : ""}` },
+    { label: "Entwürfe", value: String(stats.byStatus.development + stats.byStatus.idea), hint: stats.byStatus.idea ? `davon ${stats.byStatus.idea} ${stats.byStatus.idea === 1 ? "Idee" : "Ideen"}` : "noch nicht freigegeben" },
     { label: "Gekocht", value: String(stats.cookedSessions), hint: stats.cookedSessions === 1 ? "Kochsession" : "Kochsessions" },
     { label: "Restaurants", value: String(stats.restaurantsVisited), hint: `${stats.wishlist} auf der Wunschliste` },
     { label: `Besuche ${year}`, value: String(stats.visitsThisYear), hint: stats.spendThisYearChf ? formatCHF(stats.spendThisYearChf) : "–" },

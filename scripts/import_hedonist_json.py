@@ -524,7 +524,16 @@ def convert(data: dict) -> list[dict]:
             out[-1]["openFields"] = sorted(set(out[-1]["openFields"]) - {"Tipps & Varianten"})
         else:
             out.append(convert_two_slide(src))
-    # Pasta subcategory by dish type where the slide category is «Hauptgänge».
+    # Menu categories agreed with the owner (29.11.2026): one category per recipe;
+    # the original course is kept as subcategory.
+    menu = {
+        "Pasta": ["Spaghetti agli Straccetti", "Spaghetti alle Cozze", "Spaghettoni mit Languste", "Paccheri del Duca"],
+        "Fisch & Meeresfrüchte": ["Branzino al Forno", "Ganzer Saint-Pierre"],
+    }
+    for r in out:
+        for cat, prefixes in menu.items():
+            if any(r["title"].startswith(p) for p in prefixes):
+                r["category"], r["subcategory"] = cat, "Hauptgang"
     for r in out:
         r.pop("_steps_incomplete", None)
         if not r.get("description"):

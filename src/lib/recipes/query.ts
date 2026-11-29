@@ -1,36 +1,15 @@
 /** Search, category matching and sorting for the cookbook. */
 import type { Recipe } from "@/lib/data/types";
-import { CATEGORIES } from "@/lib/modules";
 import { currentVersion } from "./shopping";
 
-const SUB_TO_CATEGORY: Record<string, string> = {
-  pasta: "Pasta & Risotto",
-  risotto: "Pasta & Risotto",
-  bruschetta: "Bruschetta & Tapas",
-  tapas: "Bruschetta & Tapas",
-  apéro: "Apéro",
-  sauce: "Saucen & Vorratssaucen",
-  vorratssauce: "Saucen & Vorratssaucen",
-  fleisch: "Fleisch",
-  fisch: "Fisch & Meeresfrüchte",
-  meeresfrüchte: "Fisch & Meeresfrüchte",
-  beilage: "Beilagen",
-  dessert: "Desserts",
-  getränk: "Getränke",
-};
-
-/** A recipe belongs to a navigation category via category, subcategory or tag. */
+/**
+ * Menu categories of a recipe: its one category, plus «Vorratssaucen» when
+ * it contains a stock sauce. (Collections are matched separately.)
+ */
 export function recipeCategories(r: Recipe): string[] {
   const out = new Set<string>();
   if (r.category) out.add(r.category);
-  for (const x of [r.subcategory, ...r.tags]) {
-    if (!x) continue;
-    // A tag that is itself a category name («Fleisch», «Fisch & Meeresfrüchte»).
-    if ((CATEGORIES as readonly string[]).includes(x)) out.add(x);
-    const mapped = SUB_TO_CATEGORY[x.toLowerCase()];
-    if (mapped) out.add(mapped);
-  }
-  if (currentVersion(r)?.stockBatch) out.add("Saucen & Vorratssaucen");
+  if (currentVersion(r)?.stockBatch) out.add("Vorratssaucen");
   return [...out];
 }
 

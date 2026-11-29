@@ -84,8 +84,8 @@ describe("search & categories", () => {
     expect(matchesSearch(r, "risotto")).toBe(false);
     expect(matchesSearch({ ...r, title: "Jakobsmuscheln auf Blumenkohlcrème" }, "creme")).toBe(true);
   });
-  it("maps subcategory Pasta to «Pasta & Risotto»", () => {
-    expect(recipeCategories(r)).toEqual(["Hauptgänge", "Pasta & Risotto"]);
+  it("uses exactly one category (subcategory is information only)", () => {
+    expect(recipeCategories(r)).toEqual(["Hauptgänge"]);
   });
   it("extracts timer durations from steps", () => {
     expect(extractDurations("20–25 Minuten sanft köcheln").map((d) => d.seconds)).toEqual([1200]);
@@ -129,10 +129,11 @@ describe("stock dates", () => {
   });
 });
 
-describe("category tags", () => {
-  it("treats tags named like a category as that category", async () => {
+describe("menu categories", () => {
+  it("adds «Vorratssaucen» for recipes with a stock sauce, ignores tags", async () => {
     const { recipeCategories: rc } = await import("./query");
-    const r = { title: "Branzino", category: "Hauptgänge", tags: ["Fisch & Meeresfrüchte"], versions: [], collections: [] } as unknown as Recipe;
-    expect(rc(r)).toEqual(["Hauptgänge", "Fisch & Meeresfrüchte"]);
+    const v = { id: "v", versionNumber: 1, origin: "import", state: "active", servings: 3, createdAt: "", components: [], stockBatch: { servings: 12, ingredients: [] } };
+    const r = { title: "Straccetti", category: "Pasta", tags: ["Fleisch"], versions: [v], currentVersionId: "v", collections: [] } as unknown as Recipe;
+    expect(rc(r)).toEqual(["Pasta", "Vorratssaucen"]);
   });
 });

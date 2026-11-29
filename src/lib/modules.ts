@@ -221,19 +221,55 @@ export const GROUP_LABELS: Record<ModuleDef["group"], string | null> = {
   system: null,
 };
 
-/** Recipe categories (merged from the HEDONIST briefs). */
+/**
+ * Recipe categories. Every recipe has exactly ONE category.
+ * Order = order in the menu (agreed with the owner, 29.11.2026).
+ */
 export const CATEGORIES = [
-  "Apéro",
   "Vorspeisen",
-  "Bruschetta & Tapas",
   "Suppen",
   "Salate",
-  "Hauptgänge",
-  "Pasta & Risotto",
+  "Pasta",
   "Fleisch",
   "Fisch & Meeresfrüchte",
   "Beilagen",
-  "Saucen & Vorratssaucen",
   "Desserts",
   "Getränke",
+  "Vorratssaucen",
 ] as const;
+
+export interface CookbookMenuEntry {
+  label: string;
+  /** Query string for /recipes. */
+  query: string;
+  /** Shown even without recipes. */
+  always: boolean;
+  /** Collection shown as one entry inside this parent category (not repeated as single recipes). */
+  parent?: string;
+}
+
+/**
+ * Cookbook menu (sidebar and filter bar).
+ * Special cases: the Bruschettas belong to «Vorspeisen», but appear there
+ * only once, as the collection «Le Nove Bruschette» (sub-entry); recipes
+ * with a stock sauce also appear under «Vorratssaucen».
+ */
+export const COOKBOOK_MENU: CookbookMenuEntry[] = [
+  { label: "Vorspeisen", query: "cat=Vorspeisen", always: true },
+  { label: "Le Nove Bruschette", query: "coll=Le+Nove+Bruschette", always: true, parent: "Vorspeisen" },
+  { label: "Suppen", query: "cat=Suppen", always: true },
+  { label: "Salate", query: "cat=Salate", always: true },
+  { label: "Pasta", query: "cat=Pasta", always: true },
+  { label: "Fleisch", query: "cat=Fleisch", always: true },
+  { label: "Fisch & Meeresfrüchte", query: "cat=Fisch+%26+Meeresfr%C3%BCchte", always: true },
+  { label: "Beilagen", query: "cat=Beilagen", always: false },
+  { label: "Desserts", query: "cat=Desserts", always: false },
+  { label: "Getränke", query: "cat=Getr%C3%A4nke", always: false },
+  { label: "Vorratssaucen", query: "cat=Vorratssaucen", always: true },
+];
+
+/** Collections nested in a category: their recipes are shown once, as the collection. */
+export function nestedCollections(category: string | null): string[] {
+  if (!category) return [];
+  return COOKBOOK_MENU.filter((e) => e.parent === category).map((e) => new URLSearchParams(e.query).get("coll")!);
+}

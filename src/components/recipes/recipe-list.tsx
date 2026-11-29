@@ -10,11 +10,12 @@ import { EmptyHint, PageHeader } from "@/components/ui/section";
 import { useDB, useMedia, useStoreState } from "@/lib/data/hooks";
 import type { RecipeStatus } from "@/lib/data/types";
 import { RECIPE_STATUS } from "@/lib/labels";
-import { CATEGORIES } from "@/lib/modules";
+import { COOKBOOK_MENU, nestedCollections } from "@/lib/modules";
 import { matchesSearch, recipeCategories, type SortKey, sortRecipes } from "@/lib/recipes/query";
 import { currentVersion } from "@/lib/recipes/shopping";
 import { cn } from "@/lib/utils";
 import { RecipeCard, servingsText } from "./recipe-card";
+import { coverFor, RecipePhoto } from "./recipe-photo";
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
@@ -59,10 +60,18 @@ export function RecipeList() {
   }
 
   const active = useMemo(() => db.recipes.filter((r) => !r.archivedAt), [db.recipes]);
-  const categoriesInUse = useMemo(() => CATEGORIES.filter((c) => active.some((r) => recipeCategories(r).includes(c))), [active]);
-  const collections = useMemo(() => [...new Set(active.flatMap((r) => r.collections))].sort(), [active]);
+  const menu = useMemo(
+    () =>
+      COOKBOOK_MENU.map((e) => {
+        const q = new URLSearchParams(e.query);
+        return { ...e, cat: q.get("cat"), coll: q.get("coll") };
+      }).filter((e) => e.always || active.some((r) => (e.coll ? r.collections.includes(e.coll) : recipeCategories(r).includes(e.cat!)))),
+    [active],
+  );
   const cuisines = useMemo(() => [...new Set(active.map((r) => r.cuisine).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, "de-CH")), [active]);
 
+  // Collections nested in this category are shown once, as a collection card.
+  const nested = coll ? [] : nestedCollections(cat);
   const filtered = sortRecipes(
     active.filter(
       (r) =>
@@ -71,10 +80,14 @@ export function RecipeList() {
         (!coll || r.collections.includes(coll)) &&
         (!fav || r.isFavorite) &&
         (!status || r.status === status) &&
-        (!cuisine || r.cuisine === cuisine),
+        (!cuisine || r.cuisine === cuisine) &&
+        !r.collections.some((c) => nested.includes(c)),
     ),
     sort,
   );
+  const collectionCards = nested
+    .map((c) => ({ name: c, recipes: active.filter((r) => r.collections.includes(c) && matchesSearch(r, q) && (!fav || r.isFavorite) && (!status || r.status === status)) }))
+    .filter((c) => c.recipes.length > 0);
   const anyFilter = q || cat || coll || fav || status || cuisine;
 
   return (
@@ -82,7 +95,7 @@ export function RecipeList() {
       <PageHeader
         eyebrow="Kochbuch"
         title={fav ? "Favoriten" : coll ?? cat ?? "Alle Rezepte"}
-        intro={phase === "ready" ? `${filtered.length} von ${active.length} Rezepten` : undefined}
+        intro={phase === "ready" ? `${filtered.length + collectionCards.reduce((n, c) => n + c.recipes.length, 0)} von ${active.length} Rezepten${collectionCards.length ? ` (davon ${collectionCards.map((c) => `${c.recipes.length} in «${c.name}»`).join(", ")})` : ""}` : undefined}
         actions={
           <ButtonLink href="/recipes/edit">
             <Plus /> Neues Rezept
@@ -126,19 +139,20 @@ export function RecipeList() {
           <Chip active={!cat && !coll && !fav} onClick={() => set({ cat: null, coll: null, fav: null })}>
             Alle
           </Chip>
-          <Chip active={fav} onClick={() => set({ fav: fav ? null : "1" })}>
+          {menu.map((e) =>
+            e.coll ? (
+              <Chip key={e.label} active={coll === e.coll} onClick={() => set({ coll: coll === e.coll ? null : e.coll, cat: null, fav: null })}>
+                {e.label}
+              </Chip>
+            ) : (
+              <Chip key={e.label} active={cat === e.cat} onClick={() => set({ cat: cat === e.cat ? null : e.cat, coll: null, fav: null })}>
+                {e.label}
+              </Chip>
+            ),
+          )}
+          <Chip active={fav} onClick={() => set({ fav: fav ? null : "1", cat: null, coll: null })}>
             <Heart className="mr-1 inline size-3.5 -translate-y-px" strokeWidth={1.8} /> Favoriten
           </Chip>
-          {collections.map((c) => (
-            <Chip key={c} active={coll === c} onClick={() => set({ coll: coll === c ? null : c, cat: null })}>
-              {c}
-            </Chip>
-          ))}
-          {categoriesInUse.map((c) => (
-            <Chip key={c} active={cat === c} onClick={() => set({ cat: cat === c ? null : c, coll: null })}>
-              {c}
-            </Chip>
-          ))}
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <select value={status ?? ""} onChange={(e) => set({ status: e.target.value || null })} className="h-9 rounded-md border border-line bg-surface px-2" aria-label="Status">
@@ -167,18 +181,44 @@ export function RecipeList() {
 
       {phase !== "ready" && active.length === 0 ? (
         <p className="eyebrow animate-pulse">Rezepte werden geladen …</p>
-      ) : filtered.length === 0 ? (
+      ) : filtered.length === 0 && collectionCards.length === 0 ? (
         <EmptyHint action={<ButtonLink href="/recipes/edit" variant="outline">Neues Rezept erfassen</ButtonLink>}>
           {active.length ? "Keine Rezepte für diese Auswahl." : "Noch keine Rezepte im Kochbuch."}
         </EmptyHint>
       ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
+          {collectionCards.map((c) => (
+            <Link key={c.name} href={`/recipes?coll=${encodeURIComponent(c.name)}`} className="group flex flex-col">
+              <div className="relative overflow-hidden rounded-md">
+                <RecipePhoto
+                  item={c.recipes.map((r) => coverFor(media, r.id)).find(Boolean)}
+                  alt={c.name}
+                  className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+                <span className="absolute bottom-3 left-3 rounded-full bg-background/90 px-3 py-1 text-[12px] font-medium backdrop-blur">
+                  {c.recipes.length} Rezepte
+                </span>
+              </div>
+              <p className="eyebrow mt-3">Kollektion · {c.recipes.length} Rezepte</p>
+              <h3 className="display mt-1.5 text-[1.4rem] leading-tight group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4">{c.name}</h3>
+            </Link>
+          ))}
           {filtered.map((r) => (
             <RecipeCard key={r.id} recipe={r} media={media} />
           ))}
         </div>
       ) : (
         <ul className="divide-y divide-line border-y border-line">
+          {collectionCards.map((c) => (
+            <li key={c.name}>
+              <Link href={`/recipes?coll=${encodeURIComponent(c.name)}`} className="flex items-center gap-4 py-3.5 hover:bg-sunken/60">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15.5px]">{c.name}</p>
+                  <p className="text-[12.5px] text-muted">Kollektion · {c.recipes.length} Rezepte</p>
+                </div>
+              </Link>
+            </li>
+          ))}
           {filtered.map((r) => {
             const v = currentVersion(r);
             return (
