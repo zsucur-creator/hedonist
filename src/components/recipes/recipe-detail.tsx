@@ -39,7 +39,7 @@ import { coverFor, RecipePhoto } from "./recipe-photo";
 
 const ORIGIN_LABEL: Record<RecipeVersion["origin"], string> = {
   manual: "Bearbeitet",
-  ai_proposal: "KI-Ergänzung",
+  ai_proposal: "Vorschlag",
   import: "Import",
   cooking_feedback: "Nach dem Kochen",
   duplicate: "Duplikat",
@@ -204,7 +204,6 @@ function RecipeView({
   const cover = coverFor(media, recipe.id);
   const [shownId, setShownId] = useState<string | null>(null);
   const shown = photos.find((p) => p.id === shownId) ?? cover;
-  const isAi = (c?: string) => !!c && c.startsWith("KI-");
   const stepList = version.components.flatMap((c) => c.steps.map((s) => ({ ...s, component: c.name })));
   const versions = [...recipe.versions].sort((a, b) => b.versionNumber - a.versionNumber);
   const openFields = useMemo(
@@ -254,7 +253,6 @@ function RecipeView({
           <figure>
             <div className="relative overflow-hidden rounded-lg">
               <RecipePhoto key={shown?.id} item={shown} alt={shown?.caption ?? recipe.title} eager className="aspect-[4/3] lg:aspect-[5/4]" label="Originalfoto offen" />
-              {isAi(shown?.caption) && <span className="absolute left-3 top-3 rounded-sm bg-background/90 px-2 py-0.5 text-[11px] font-medium">KI-generiert</span>}
             </div>
             {shown?.caption && <figcaption className="mt-1.5 text-[12px] text-muted">{shown.caption}</figcaption>}
           </figure>
@@ -265,9 +263,8 @@ function RecipeView({
                   <button type="button" onClick={() => setShownId(p.id)} title={p.caption} aria-label={p.caption ?? "Foto anzeigen"} className="block">
                     <RecipePhoto item={p} alt="" eager className={cn("size-20 rounded-md", p.id === shown?.id && "ring-2 ring-gold")} />
                   </button>
-                  {isAi(p.caption) && <span className="pointer-events-none absolute left-1 top-1 rounded-sm bg-background/90 px-1 text-[9.5px] font-medium">KI</span>}
                   <div className="absolute inset-x-0 bottom-0 flex justify-between gap-1 p-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                    {p.id !== cover?.id && !isAi(p.caption) && (
+                    {p.id !== cover?.id && (
                       <button type="button" title="Als Titelbild" onClick={() => void store.setCover(p.id, recipe.id)} className="rounded bg-background/90 p-1">
                         <Star className="size-3.5" />
                       </button>

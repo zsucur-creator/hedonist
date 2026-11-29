@@ -21,9 +21,6 @@ const SECTIONS: [string, string[]][] = [
     "Die Daten werden bei Supabase in einem Rechenzentrum in Zürich (Schweiz) gespeichert. Die Verbindung ist verschlüsselt, der Zugriff ist pro Konto in der Datenbank abgesichert.",
     "Erstelle bei Bedarf eigene Sicherungskopien über den Export in den Einstellungen.",
   ]],
-  ["Künstliche Intelligenz", [
-    "Wenn du KI-Funktionen nutzt, werden die dafür nötigen Inhalte an den KI-Anbieter Anthropic übermittelt und dort verarbeitet. KI-Antworten können Fehler enthalten und ersetzen keine fachliche Prüfung, insbesondere bei Lebensmittelsicherheit.",
-  ]],
   ["Löschung", [
     "Du kannst deine Inhalte in den Einstellungen jederzeit löschen. Für die Löschung des gesamten Kontos wende dich an den Administrator.",
   ]],

@@ -189,7 +189,7 @@ export const MODULES: ModuleDef[] = [
     scope: [
       "Claude API, ausschliesslich serverseitig (kein Schlüssel im Browser)",
       "Kontext aus deinen Rezepten, Besuchen und Inspirationen",
-      "Klare Kennzeichnung: gespeicherte Fakten · externe Quellen · KI-Empfehlung",
+      "Klare Trennung: gespeicherte Fakten · externe Quellen · Empfehlungen",
       "Vorschläge als prüfbare Rezeptversion, nie als stilles Überschreiben",
       "Monatliches Kostenlimit",
     ],

@@ -10,11 +10,12 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 
+// Plating illustrations (not dish photos): stored as step images, never as cover.
 const AI_SLIDES: Record<number, string> = {
-  8: "KI-generiertes Anrichtebeispiel (laut Kochbuch)",
-  12: "KI-generiertes Anrichtebeispiel (laut Kochbuch)",
-  14: "KI-generierte Fotoanleitung im Überblick (laut Kochbuch)",
-  15: "KI-generiertes Beispielbild, keine Produktverifizierung (laut Kochbuch)",
+  8: "Anrichtebeispiel",
+  12: "Anrichtebeispiel",
+  14: "Fotoanleitung im Überblick",
+  15: "Anrichtevorlage",
 };
 // Overview slides that are not part of the JSON export, but belong to these recipes.
 const EXTRA_SLIDE_RECIPE: Record<number, string> = { 14: "Rinds-Carpaccio nach Art von Nusr-Et", 15: "Internationale Gourmet-Kaltplatte" };
@@ -87,7 +88,7 @@ async function main() {
       const { error } = await sb.from("media").insert({ user_id: userId, entity: "recipe", entity_id: recipe.id, role, storage_path: path, caption, position: pos });
       if (error) throw new Error(error.message);
       uploaded++;
-      console.log(`  Folie ${slide} → ${recipe.title} (${role}${ai ? ", KI" : ""})`);
+      console.log(`  Folie ${slide} → ${recipe.title} (${role})`);
     }
     // Keep the overview slide text with the recipe's original pages.
     if (EXTRA_SLIDE_RECIPE[slide]) {

@@ -1,7 +1,7 @@
 /**
  * Completes missing recipe data from a reviewed JSON file and releases all
  * recipes. Version-level changes (plating, tips, time, steps) are saved as a
- * NEW version (origin «ai_proposal», shown as KI-Ergänzung); the previous
+ * NEW version («Fehlende Angaben ergänzt»); the previous
  * version stays in the history. Recipe-level fields (cuisine, difficulty,
  * status) are updated in place.
  * Usage: SUPABASE_URL=… SUPABASE_SECRET_KEY=… npx tsx scripts/complete-recipes.ts <completions.json> <email>
@@ -47,7 +47,7 @@ async function main() {
       cuisine: c.cuisine ?? recipe.cuisine,
       difficulty: c.difficulty ?? recipe.difficulty,
       openFields: recipe.openFields.filter((f) => !removeOpen.has(f)),
-      sources: fields.length ? [...recipe.sources, `Ergänzt durch HEDONIST AI am ${today}: ${fields.map((f) => LABEL[f]).join(", ")}`] : recipe.sources,
+      sources: fields.length ? [...recipe.sources, `Ergänzt am ${today}: ${fields.map((f) => LABEL[f]).join(", ")}`] : recipe.sources,
       updatedAt: new Date().toISOString(),
     };
 
@@ -55,10 +55,10 @@ async function main() {
     if (versionFields.length) {
       const next = cloneVersion(current, {
         versionNumber: Math.max(...recipe.versions.map((v) => v.versionNumber)) + 1,
-        origin: "ai_proposal",
+        origin: "manual",
         state: "active",
         parentVersionId: current.id,
-        changeSummary: `KI-Ergänzung fehlender Angaben (${versionFields.map((f) => LABEL[f]).join(", ")}) auf Wunsch fertiggestellt`,
+        changeSummary: `Fehlende Angaben ergänzt (${versionFields.map((f) => LABEL[f]).join(", ")})`,
       });
       if (c.plating) next.plating = c.plating;
       if (c.tips) next.tips = c.tips;
