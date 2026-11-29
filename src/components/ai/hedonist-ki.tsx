@@ -9,7 +9,8 @@ import { FormMessage } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/section";
 import { draftToRecipe, draftToWine, prepareImage, recipeFromPhoto, wineFromPhoto } from "@/lib/ai/client";
 import type { RecipeDraft, WineResearchResult } from "@/lib/ai/schemas";
-import { type WineStatus, wines } from "@/lib/data/lists";
+import { ensureLoaded, type WineStatus, wines } from "@/lib/data/lists";
+import { useSession } from "@/lib/auth/session";
 import { store } from "@/lib/data/store";
 import { formatCHF } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -57,6 +58,7 @@ function PhotoPicker({ mode, onPick, disabled }: { mode: Mode; onPick: (f: File)
 
 export function HedonistKi() {
   const router = useRouter();
+  const session = useSession();
   const [mode, setMode] = useState<Mode | null>(null);
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
   const [hint, setHint] = useState("");
@@ -117,6 +119,8 @@ export function HedonistKi() {
     if (!wine) return;
     setSaving(true);
     try {
+      if (session.status !== "signedIn") throw new Error("Nicht angemeldet.");
+      await ensureLoaded(wines, session.userId);
       const row = draftToWine(wine, wineStatus);
       await wines.insert([row as never]);
       if (photo) await store.uploadWineLabel(new File([photo], "etikett.jpg", { type: "image/jpeg" }), row.id as string);
