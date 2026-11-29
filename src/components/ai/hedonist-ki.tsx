@@ -163,12 +163,8 @@ export function HedonistKi() {
 
       {!showResult && !working && (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
-            <PhotoPicker mode="recipe" onPick={(f) => void run("recipe", f)} disabled={working} />
-            <PhotoPicker mode="wine" onPick={(f) => void run("wine", f)} disabled={working} />
-          </div>
-          <label className="mt-6 block max-w-2xl">
-            <span className="text-[13px] font-medium">Zusatzinfo (optional)</span>
+          <label className="mb-6 block max-w-2xl">
+            <span className="text-[13px] font-medium">Zusatzinfo (optional, vor dem Foto eingeben)</span>
             <input
               value={hint}
               onChange={(e) => setHint(e.target.value)}
@@ -176,6 +172,11 @@ export function HedonistKi() {
               className="mt-1.5 h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 text-[15px] focus-visible:border-foreground focus-visible:outline-none"
             />
           </label>
+          <div className="grid gap-4 md:grid-cols-2">
+            <PhotoPicker mode="recipe" onPick={(f) => void run("recipe", f)} disabled={working} />
+            <PhotoPicker mode="wine" onPick={(f) => void run("wine", f)} disabled={working} />
+          </div>
+
         </>
       )}
 
