@@ -1,11 +1,12 @@
 "use client";
 
-import { Check, ChevronLeft, ChevronRight, Pause, Play, Plus, Sun, SunDim, Timer, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Pause, Play, Plus, Sparkles, Sun, SunDim, Timer, X } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyHint } from "@/components/ui/section";
+import { openKi, recipeToText, useProvideKiContext } from "@/lib/ai/context";
 import { useDB, useStoreState } from "@/lib/data/hooks";
 import type { Recipe } from "@/lib/data/types";
 import { extractDurations } from "@/lib/recipes/query";
@@ -198,6 +199,12 @@ function Cook({ recipe }: { recipe: Recipe }) {
   const steps = version.components.flatMap((c) => c.steps.map((s) => ({ ...s, component: c.name })));
   const factor = scaleFactor(version.servings, servings);
   const step = steps[stepIdx];
+  useProvideKiContext({
+    label: `Kochmodus: ${recipe.title}`,
+    cooking: true,
+    text: `${recipeToText(recipe, version, servings)}\n\nAKTUELL: Schritt ${stepIdx + 1} von ${steps.length}${step ? ` (${step.component}): ${step.title}${step.description ? ` – ${step.description}` : ""}` : ""}\nErledigt: ${done.size} Schritte.`,
+    prompts: ["Woran erkenne ich, dass dieser Schritt fertig ist?", "Mir fehlt eine Zutat – was kann ich nehmen?", "Etwas ist schiefgelaufen – wie rette ich es?", "Was kann ich parallel vorbereiten?"],
+  });
 
   useEffect(() => {
     try {
@@ -223,6 +230,13 @@ function Cook({ recipe }: { recipe: Recipe }) {
           <h1 className="display truncate text-2xl md:text-3xl">{recipe.title}</h1>
         </div>
         <ServingsStepper value={servings} onChange={setServings} recipe={recipe} />
+        <button
+          type="button"
+          onClick={() => openKi()}
+          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-inverse px-4 text-[13px] text-on-inverse"
+        >
+          <Sparkles className="size-4 text-gold" /> Sous-Chef fragen
+        </button>
         <button
           type="button"
           onClick={() => void wake.request()}

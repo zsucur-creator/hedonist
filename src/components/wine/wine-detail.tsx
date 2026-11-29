@@ -4,6 +4,7 @@ import { ArrowLeft, ImagePlus, Link2, Pencil, Plus, Trash2, X } from "lucide-rea
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { useProvideKiContext, wineToText } from "@/lib/ai/context";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -26,6 +27,11 @@ export function WineDetail() {
 }
 
 function WineView({ wine }: { wine: Wine }) {
+  useProvideKiContext({
+    label: `Wein: ${[wine.producer, wine.name, wine.vintage].filter(Boolean).join(" ")}`,
+    text: wineToText(wine),
+    prompts: ["Welche Gerichte aus meinem Kochbuch passen dazu?", "Wann ist er auf dem Höhepunkt?", "Wie lange vorher dekantieren, welche Temperatur?"],
+  });
   const router = useRouter();
   const db = useDB();
   const media = useMedia();

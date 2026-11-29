@@ -34,7 +34,7 @@ export function anthropic() {
   return new Anthropic();
 }
 
-function serviceClient() {
+export function serviceClient() {
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key) throw new AiError("Serverkonfiguration unvollständig (Supabase).", 503);
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, { auth: { persistSession: false } });

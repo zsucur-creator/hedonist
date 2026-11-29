@@ -109,12 +109,15 @@ export async function recipeFromText(client: Anthropic, img: Img): Promise<{ dra
 
 const RESEARCH_SYSTEM = `Du bist der Sommelier von HEDONIST.
 1. Lies das Weinetikett auf dem Foto genau: Produzent, Weinname, Jahrgang, Appellation, Region, Land.
-2. Recherchiere im Web zu genau diesem Wein (und Jahrgang): Rebsorten, Stil, Ausbau, Trinkfenster,
-   Bewertungen bekannter Kritiker (Robert Parker / Wine Advocate, James Suckling, Vinous, Wine Spectator,
-   Decanter, Jancis Robinson, Falstaff, Guía Peñín usw.) und aktuelle Preise, bevorzugt bei Schweizer Händlern in CHF.
+2. Recherchiere im Web zu genau diesem Wein (und Jahrgang), mit wenigen gezielten Suchen (höchstens 5), z. B.:
+   - «<Produzent> <Wein> <Jahrgang> Parker Suckling Punkte» für Bewertungen bekannter Kritiker
+     (Robert Parker / Wine Advocate, James Suckling, Vinous, Wine Spectator, Decanter, Jancis Robinson, Falstaff, Guía Peñín usw.)
+   - «<Wein> <Jahrgang> Preis CHF» für aktuelle Preise bei Schweizer Händlern
+   - eine Suche zu Rebsorten, Stil, Ausbau und Trinkfenster (Produzentenseite bevorzugt)
+   Wiederhole keine Suchen, die schon beantwortet sind.
 3. Erfinde nichts. Nenne jede Bewertung und jeden Preis nur mit der Quelle (URL), wo du ihn gefunden hast,
    und mit dem Jahrgang, auf den er sich bezieht. Was du nicht findest, bleibt offen.
-4. Schliesse mit einem sachlichen Recherchebericht auf Deutsch (Schweiz, ohne «ß»).`;
+4. Schliesse mit einem knappen, sachlichen Recherchebericht auf Deutsch (Schweiz, ohne «ß»): Stichpunkte, keine Einleitung.`;
 
 const EXTRACT_SYSTEM = `Übertrage den Recherchebericht in die vorgegebene Struktur.
 Übernimm ausschliesslich Angaben, die im Bericht stehen. Bewertungen und Preise nur mit ihrer URL aus dem Bericht.
@@ -132,9 +135,9 @@ export async function wineFromLabel(client: Anthropic, img: Img): Promise<{ resu
     research = await client.beta.messages.create({
       ...BASE,
       max_tokens: 16000,
-      output_config: { effort: "medium" },
+      output_config: { effort: "low" },
       system: RESEARCH_SYSTEM,
-      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 8 }],
+      tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 5 }],
       messages,
     });
     usages.push(research.usage);

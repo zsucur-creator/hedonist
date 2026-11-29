@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, NotebookPen, UserPlus } from "lucide-react";
+import { DailySuggestion } from "@/components/ai/daily-suggestion";
 import { QuickPhoto } from "@/components/ai/hedonist-ki";
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -103,6 +104,7 @@ export function Dashboard() {
 
         <div className="mt-8 grid gap-4 lg:max-w-3xl">
           <QuickPhoto />
+          <DailySuggestion />
           <QuickAction href="/recipes/edit" icon={NotebookPen} title="Neues Rezept" hint="Von Hand ins Kochbuch eintragen" />
         </div>
       </header>

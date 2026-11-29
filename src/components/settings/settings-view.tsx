@@ -138,7 +138,7 @@ function AiStatus() {
       <Sparkles className="mt-0.5 size-[18px] shrink-0 text-muted" strokeWidth={1.6} />
       <div className="min-w-0 flex-1">
         <p className="text-[15px]">HEDONIST KI (Claude)</p>
-        <p className="mt-0.5 text-[13px] text-muted">Gericht und Wein fotografieren. Kosten pro Anfrage meist CHF 0.05–0.40.</p>
+        <p className="mt-0.5 text-[13px] text-muted">Fotos erkennen, Rezepte verbessern, Sous-Chef im Kochmodus. Kosten pro Anfrage meist CHF 0.01–0.30.</p>
         {s && (
           <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
             <span className="tabular">Diesen Monat: {formatCHF(s.spentChf)} von</span>
@@ -153,6 +153,59 @@ function AiStatus() {
       </div>
       <Badge tone={s?.configured ? "accent" : "outline"}>{s ? (s.configured ? "Aktiv" : "Schlüssel fehlt") : "…"}</Badge>
     </li>
+  );
+}
+
+function AutoBackups() {
+  const [list, setList] = useState<{ name: string; createdAt: string | null; bytes: number | null; url: string | null }[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const load = () =>
+    fetch("/api/backup")
+      .then((r) => r.json())
+      .then((j) => setList(Array.isArray(j.backups) ? j.backups : []))
+      .catch(() => setList([]));
+  useEffect(() => {
+    void load();
+  }, []);
+  async function now() {
+    setBusy(true);
+    setMsg(null);
+    const r = await fetch("/api/backup", { method: "POST" }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setMsg(r?.ok ? `Gesichert: ${j.rows} Einträge.` : (j.error ?? "Sicherung fehlgeschlagen."));
+    setBusy(false);
+    void load();
+  }
+  return (
+    <div className="mt-5 rounded-lg border border-line bg-surface p-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="text-[15px] font-medium">Automatische Sicherung</p>
+        <Badge tone="accent">Wöchentlich</Badge>
+        <Button size="sm" variant="outline" className="ml-auto" disabled={busy} onClick={() => void now()}>
+          {busy ? "Sichert …" : "Jetzt sichern"}
+        </Button>
+      </div>
+      <p className="mt-2 text-[13px] leading-relaxed text-muted">
+        Jeden Sonntag in der Nacht wird eine vollständige Kopie aller Rezepte, Versionen, Weine, Vorräte und Listen gespeichert. Die letzten 12 Sicherungen bleiben erhalten.
+      </p>
+      {msg && <p className="mt-2 text-[13px]">{msg}</p>}
+      <ul className="mt-3 divide-y divide-line text-[13px]">
+        {list === null && <li className="py-2 text-muted">Lädt …</li>}
+        {list?.length === 0 && <li className="py-2 text-muted">Noch keine Sicherung vorhanden.</li>}
+        {list?.map((b) => (
+          <li key={b.name} className="flex items-center gap-3 py-2">
+            <span className="tabular">{b.createdAt ? formatDateTime(b.createdAt) : b.name}</span>
+            {b.bytes != null && <span className="text-muted tabular">{Math.max(1, Math.round(b.bytes / 1024))} KB</span>}
+            {b.url && (
+              <a href={b.url} className="ml-auto inline-flex items-center gap-1 text-accent hover:underline">
+                <Download className="size-3.5" /> Herunterladen
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -256,6 +309,8 @@ export function SettingsView() {
             ))}
           </dl>
         </div>
+
+        <AutoBackups />
 
         <div className="mt-5 flex flex-wrap gap-2">
           <Button disabled={!ready} onClick={() => downloadExport(db)}>

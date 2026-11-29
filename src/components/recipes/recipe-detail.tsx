@@ -19,7 +19,9 @@ import {
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { ImproveRecipe } from "@/components/ai/improve-recipe";
 import { Badge } from "@/components/ui/badge";
+import { recipeToText, useProvideKiContext } from "@/lib/ai/context";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyHint } from "@/components/ui/section";
 import { useSession } from "@/lib/auth/session";
@@ -200,6 +202,11 @@ function RecipeView({
   const allWines = useWines();
   const wineLinks = useRecipeWines();
   const myWines = wineLinks.filter((l) => l.recipe_id === recipe.id).map((l) => allWines.find((w) => w.id === l.wine_id)).filter((w) => !!w);
+  useProvideKiContext({
+    label: `Rezept: ${recipe.title}`,
+    text: recipeToText(recipe, version, servings),
+    prompts: ["Welcher Wein aus meinem Keller passt dazu?", "Was passt als Beilage oder Vorspeise?", "Was kann ich am Vortag vorbereiten?", `Wie mache ich das für ${servings * 2} Personen?`],
+  });
   const photos = media.filter((m) => m.entity === "recipe" && m.entityId === recipe.id);
   const cover = coverFor(media, recipe.id);
   const [shownId, setShownId] = useState<string | null>(null);
@@ -364,6 +371,7 @@ function RecipeView({
             <ButtonLink href={`/recipes/edit?id=${recipe.id}`} variant="outline">
               <Pencil /> Bearbeiten
             </ButtonLink>
+            <ImproveRecipe recipe={recipe} version={version} onDone={setNotice} />
           </div>
           <div className="mt-2 flex flex-wrap gap-1 print:hidden">
             <Button variant="ghost" size="sm" onClick={() => window.print()}>

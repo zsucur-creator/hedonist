@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { moduleByKey } from "@/lib/modules";
 import { cn } from "@/lib/utils";
+import { KiAssistant } from "@/components/ai/ki-assistant";
 import { AuthGate } from "./auth-gate";
 import { isActive, ModuleNav, SettingsNavItem } from "./nav";
 import { StorageIndicator } from "./storage-indicator";
@@ -93,6 +94,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           Mehr
         </button>
       </nav>
+
+      <KiAssistant />
 
       {/* Mobile navigation sheet */}
       <dialog
