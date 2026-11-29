@@ -16,8 +16,16 @@ Persönliche Web-App für Rezeptentwicklung, Kochen, Restaurants und kulinarisch
 | Nutzungsbedingungen mit Zustimmung | **implementiert** | Version + Zeitpunkt in `profiles` |
 | Cloud-Speicherung aller Daten | **implementiert, E2E-getestet** | Browser-Speicher aus Phase 1 kann in den Einstellungen übernommen werden |
 | Hosting (Vercel) | **live** | https://hedonist-pink.vercel.app – Produktion öffentlich (App-Login), Previews durch Vercel geschützt; Deploy: `npx vercel deploy --prod` |
-| Recipe Studio, Cookbook | geplant – Phase 2 | |
-| Cooking Mode | geplant – Phase 3 | |
+| Kochbuch: Übersicht, Suche (Name, Zutat, Kategorie, Herkunft), Filter, Kollektionen, Favoriten | **implementiert, E2E-getestet** | `/recipes` |
+| Rezeptseite: Mengenrechner (Personen/Stück, Bereiche), Abhaken, alle Abschnitte, Bewertung, Notizen | **implementiert, E2E-getestet** | Original-Mengen bleiben unverändert |
+| Rezept erstellen, bearbeiten, duplizieren, löschen; Versionshistorie mit Wiederherstellen | **implementiert, E2E-getestet** | Bearbeiten erzeugt eine neue Version |
+| Fotos (privater Speicher), Titelbild | **implementiert, E2E-getestet** | |
+| Kochmodus: grosse Schrift, Schritte, mehrere Timer, Bildschirm wachhalten, Fortschritt | **implementiert, E2E-getestet** | Wachhalten nur wo vom Browser unterstützt |
+| Einkaufsliste aus mehreren Rezepten, Zusammenfassung kompatibler Einheiten | **implementiert, E2E-getestet** | |
+| Vorräte (Tiefkühl, Vorratssaucen) | **implementiert, E2E-getestet** | |
+| Drucken / PDF (Rezept und ganzes Kochbuch mit Inhaltsverzeichnis) | **implementiert** | über den Druckdialog des Browsers |
+| Import der 30 HEDONIST-Rezepte | **erledigt** | `scripts/import_hedonist_json.py`, Originaltext pro Rezept gespeichert |
+| Weinwelt | Datenmodell bereit, Oberfläche geplant | Tabellen `wines`, `wine_tastings`, `recipe_wines` |
 | Restaurant Collection, Karte | geplant – Phase 4 | |
 | HEDONIST AI, Inspiration | geplant – Phase 5 | |
 | Menu Studio, Einkaufsliste, Bild/Sprache, PWA offline | geplant – Phase 6 | |

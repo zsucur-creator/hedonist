@@ -9,6 +9,11 @@ export function useDB(): HedonistDB {
   return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
 }
 
+/** Photos of the signed-in user (signed URLs, valid 12 h). */
+export function useMedia() {
+  return useSyncExternalStore(store.subscribe, store.getMedia, store.getServerMedia);
+}
+
 export function useStoreState() {
   return useSyncExternalStore(store.subscribe, store.getState, store.getServerState);
 }

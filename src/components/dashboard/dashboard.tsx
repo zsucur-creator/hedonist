@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyHint, SectionHeader } from "@/components/ui/section";
 import { useMembers } from "@/lib/auth/admin";
-import { useDB, useNow, useStoreState } from "@/lib/data/hooks";
+import { useDB, useMedia, useNow, useStoreState } from "@/lib/data/hooks";
 import {
   computeStats,
   favoriteRecipes,
@@ -85,6 +85,7 @@ function AccessRequestsBanner() {
 
 export function Dashboard() {
   const db = useDB();
+  const media = useMedia();
   const now = useNow();
   const { phase } = useStoreState();
 
@@ -100,7 +101,7 @@ export function Dashboard() {
         <p className="mt-3 font-serif text-xl italic text-muted md:text-2xl">Discover. Create. Cook. Experience.</p>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:max-w-3xl">
-          <QuickAction href="/studio" icon={NotebookPen} title="Neues Rezept" hint="Im Recipe Studio entwickeln" />
+          <QuickAction href="/recipes/edit" icon={NotebookPen} title="Neues Rezept" hint="Ins Kochbuch eintragen" />
           <QuickAction href="/ai" icon={Sparkles} title="Sous-Chef fragen" hint="HEDONIST AI" />
         </div>
       </header>
@@ -120,20 +121,20 @@ export function Dashboard() {
           <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 xl:gap-16">
             <div className="flex min-w-0 flex-col gap-14">
               <section>
-                <SectionHeader eyebrow="Recipe Studio" title="Zuletzt bearbeitet" href="/cookbook" linkLabel="Zum Cookbook" />
+                <SectionHeader eyebrow="Kochbuch" title="Zuletzt bearbeitet" href="/recipes?sort=updated" linkLabel="Alle Rezepte" />
                 {recent.length === 0 ? (
                   <EmptyHint>Noch keine Rezepte.</EmptyHint>
                 ) : (
                   <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
                     {recent.slice(0, 3).map((r) => (
-                      <RecipeCard key={r.id} recipe={r} />
+                      <RecipeCard key={r.id} recipe={r} media={media} />
                     ))}
                   </div>
                 )}
               </section>
 
               <section>
-                <SectionHeader eyebrow="Werkstatt" title="Aktuelle Entwicklungen" href="/studio" />
+                <SectionHeader eyebrow="Werkstatt" title="Entwürfe" href="/recipes?status=development" />
                 {development.length === 0 ? (
                   <EmptyHint>Keine Rezepte in Entwicklung.</EmptyHint>
                 ) : (
@@ -142,7 +143,7 @@ export function Dashboard() {
               </section>
 
               <section>
-                <SectionHeader eyebrow="Cookbook" title="Lieblingsrezepte" href="/cookbook" />
+                <SectionHeader eyebrow="Kochbuch" title="Lieblingsrezepte" href="/recipes?fav=1" />
                 {favorites.length === 0 ? (
                   <EmptyHint>Markiere Rezepte als Favorit, um sie hier zu sehen.</EmptyHint>
                 ) : (

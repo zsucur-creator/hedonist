@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlannedModule } from "@/components/shell/planned-module";
+import { CookingIndex } from "@/components/recipes/cooking-index";
 
 export const metadata: Metadata = { title: "Cooking Mode" };
 
-export default function Page() {
-  return <PlannedModule moduleKey="cooking" />;
+export default function CookingPage() {
+  return <CookingIndex />;
 }

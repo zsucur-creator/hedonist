@@ -42,12 +42,16 @@ export interface Ingredient {
   id: ID;
   name: string;
   quantity?: number;
+  /** Upper bound for ranges such as «100–150 ml». */
+  quantityMax?: number;
   unit?: string;
   preparation?: string;
   isOptional?: boolean;
   /** false for amounts that should not scale linearly (e.g. «1 Prise Salz»). */
   scalable: boolean;
   alternatives: IngredientAlternative[];
+  /** Verbatim source line (import), never modified. */
+  originalText?: string;
 }
 
 export interface StepIngredientRef {
@@ -88,6 +92,13 @@ export interface RecipeComponent {
   steps: RecipeStep[];
 }
 
+/** Larger batch of a sauce for stock (Vorratssauce). */
+export interface StockBatch {
+  servings: number;
+  ingredients: { name: string; quantity?: number; unit?: string; originalText?: string }[];
+  note?: string;
+}
+
 export interface RecipeVersion {
   id: ID;
   versionNumber: number;
@@ -102,6 +113,15 @@ export interface RecipeVersion {
   restMinutes?: number;
   testNotes?: string;
   rating?: number;
+  /** Verbatim time statement, e.g. «15 Minuten + mindestens 4 Stunden Gefrierzeit». */
+  totalTimeText?: string;
+  plating?: string;
+  tips?: string;
+  winePairing?: string;
+  makeAhead?: string;
+  storage?: string;
+  freezing?: string;
+  stockBatch?: StockBatch;
   components: RecipeComponent[];
   createdAt: ISODateTime;
 }
@@ -122,6 +142,25 @@ export interface Recipe extends Provenance {
   currentVersionId?: ID;
   versions: RecipeVersion[];
   coverMediaId?: ID;
+  originalTitle?: string;
+  subcategory?: string;
+  collections: string[];
+  servingsUnit: "persons" | "pieces";
+  /** Label for pieces, e.g. «Bruschettas». */
+  servingsLabel?: string;
+  /** Restaurant dish reconstructed from photos/taste memory. */
+  isReconstruction: boolean;
+  reconstructionNote?: string;
+  restaurantName?: string;
+  place?: string;
+  memoryDate?: ISODate;
+  memories?: string;
+  personalNotes?: string;
+  sources: string[];
+  /** Fields explicitly marked as «offen» (not invented). */
+  openFields: string[];
+  /** Untouched source text from the import. */
+  originalPages?: unknown;
   archivedAt?: ISODateTime;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
@@ -266,7 +305,7 @@ export interface Inspiration extends Provenance {
   updatedAt: ISODateTime;
 }
 
-export type EntityType = "recipe" | "recipe_version" | "restaurant" | "visit" | "visit_course" | "inspiration" | "menu";
+export type EntityType = "recipe" | "recipe_version" | "restaurant" | "visit" | "visit_course" | "inspiration" | "menu" | "wine";
 
 export interface EntityLink extends Provenance {
   id: ID;

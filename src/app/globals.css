@@ -151,3 +151,24 @@
 .animate-fade-up {
   animation: fade-up 420ms var(--ease-calm) both;
 }
+
+@media print {
+  :root,
+  [data-theme="dark"] {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --surface-sunken: #f5f2eb;
+    --foreground: #1c1c1a;
+    --muted: #4a4943;
+  }
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+  .print-break {
+    break-before: page;
+  }
+  .avoid-break {
+    break-inside: avoid;
+  }
+}

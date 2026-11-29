@@ -1,4 +1,7 @@
 import { Heart } from "lucide-react";
+import Link from "next/link";
+import { coverFor, RecipePhoto } from "@/components/recipes/recipe-photo";
+import type { MediaItem } from "@/lib/data/remote";
 import { Badge, SampleBadge } from "@/components/ui/badge";
 import type { Recipe } from "@/lib/data/types";
 import { formatDuration, formatRelativeDay } from "@/lib/format";
@@ -22,11 +25,15 @@ function PlatePlaceholder({ label, className }: { label?: string; className?: st
   );
 }
 
-export function RecipeCard({ recipe }: { recipe: Recipe }) {
+export function RecipeCard({ recipe, media = [] }: { recipe: Recipe; media?: MediaItem[] }) {
   const mins = totalMinutes(recipe);
   return (
-    <article className="group flex flex-col">
-      <PlatePlaceholder label={recipe.category} className="aspect-[16/7] rounded-md sm:aspect-[4/3]" />
+    <Link href={`/recipes/${recipe.id}`} className="group flex flex-col">
+      {coverFor(media, recipe.id) ? (
+        <RecipePhoto item={coverFor(media, recipe.id)} alt={recipe.title} className="aspect-[16/7] rounded-md sm:aspect-[4/3]" />
+      ) : (
+        <PlatePlaceholder label={recipe.category} className="aspect-[16/7] rounded-md sm:aspect-[4/3]" />
+      )}
       <div className="mt-3 flex items-center gap-2">
         <Badge tone={recipe.status === "final" ? "accent" : "neutral"}>{RECIPE_STATUS[recipe.status]}</Badge>
         {recipe.sample && <SampleBadge />}
@@ -38,13 +45,14 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
           .filter(Boolean)
           .join(" · ")}
       </p>
-    </article>
+    </Link>
   );
 }
 
 export function RecipeRow({ recipe }: { recipe: Recipe }) {
   return (
-    <li className="flex items-center gap-4 py-3">
+    <li>
+      <Link href={`/recipes/${recipe.id}`} className="flex items-center gap-4 py-3 hover:bg-sunken/50">
       <span
         className={cn(
           "size-2 shrink-0 rounded-full",
@@ -58,6 +66,7 @@ export function RecipeRow({ recipe }: { recipe: Recipe }) {
       </div>
       {recipe.sample && <SampleBadge />}
       <Badge tone="outline">{RECIPE_STATUS[recipe.status]}</Badge>
+      </Link>
     </li>
   );
 }

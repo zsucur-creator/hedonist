@@ -575,9 +575,11 @@ export type Database = {
           id: string
           is_optional: boolean
           name: string
+          original_text: string | null
           position: number
           preparation: string | null
           quantity: number | null
+          quantity_max: number | null
           scalable: boolean
           unit: string | null
           user_id: string
@@ -588,9 +590,11 @@ export type Database = {
           id?: string
           is_optional?: boolean
           name: string
+          original_text?: string | null
           position?: number
           preparation?: string | null
           quantity?: number | null
+          quantity_max?: number | null
           scalable?: boolean
           unit?: string | null
           user_id?: string
@@ -601,9 +605,11 @@ export type Database = {
           id?: string
           is_optional?: boolean
           name?: string
+          original_text?: string | null
           position?: number
           preparation?: string | null
           quantity?: number | null
+          quantity_max?: number | null
           scalable?: boolean
           unit?: string | null
           user_id?: string
@@ -697,55 +703,79 @@ export type Database = {
           change_summary: string | null
           cook_minutes: number | null
           created_at: string
+          freezing: string | null
           id: string
           label: string | null
+          make_ahead: string | null
           origin: Database["public"]["Enums"]["version_origin"]
           parent_version_id: string | null
+          plating: string | null
           prep_minutes: number | null
           rating: number | null
           recipe_id: string
           rest_minutes: number | null
           servings: number
           state: Database["public"]["Enums"]["version_state"]
+          stock_batch: Json | null
+          storage: string | null
           test_notes: string | null
+          tips: string | null
+          total_time_text: string | null
           user_id: string
           version_number: number
+          wine_pairing: string | null
         }
         Insert: {
           change_summary?: string | null
           cook_minutes?: number | null
           created_at?: string
+          freezing?: string | null
           id?: string
           label?: string | null
+          make_ahead?: string | null
           origin?: Database["public"]["Enums"]["version_origin"]
           parent_version_id?: string | null
+          plating?: string | null
           prep_minutes?: number | null
           rating?: number | null
           recipe_id: string
           rest_minutes?: number | null
           servings?: number
           state?: Database["public"]["Enums"]["version_state"]
+          stock_batch?: Json | null
+          storage?: string | null
           test_notes?: string | null
+          tips?: string | null
+          total_time_text?: string | null
           user_id?: string
           version_number: number
+          wine_pairing?: string | null
         }
         Update: {
           change_summary?: string | null
           cook_minutes?: number | null
           created_at?: string
+          freezing?: string | null
           id?: string
           label?: string | null
+          make_ahead?: string | null
           origin?: Database["public"]["Enums"]["version_origin"]
           parent_version_id?: string | null
+          plating?: string | null
           prep_minutes?: number | null
           rating?: number | null
           recipe_id?: string
           rest_minutes?: number | null
           servings?: number
           state?: Database["public"]["Enums"]["version_state"]
+          stock_batch?: Json | null
+          storage?: string | null
           test_notes?: string | null
+          tips?: string | null
+          total_time_text?: string | null
           user_id?: string
           version_number?: number
+          wine_pairing?: string | null
         }
         Relationships: [
           {
@@ -764,10 +794,47 @@ export type Database = {
           },
         ]
       }
+      recipe_wines: {
+        Row: {
+          note: string | null
+          recipe_id: string
+          user_id: string
+          wine_id: string
+        }
+        Insert: {
+          note?: string | null
+          recipe_id: string
+          user_id?: string
+          wine_id: string
+        }
+        Update: {
+          note?: string | null
+          recipe_id?: string
+          user_id?: string
+          wine_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_wines_recipe_id_user_id_fkey"
+            columns: ["recipe_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "recipe_wines_wine_id_user_id_fkey"
+            columns: ["wine_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wines"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       recipes: {
         Row: {
           archived_at: string | null
           category: string | null
+          collections: string[]
           cover_media_id: string | null
           created_at: string
           cuisine: string | null
@@ -777,11 +844,25 @@ export type Database = {
           id: string
           inspiration_note: string | null
           is_favorite: boolean
+          is_reconstruction: boolean
           is_sample: boolean
+          memories: string | null
+          memory_date: string | null
+          open_fields: string[]
+          original_pages: Json | null
+          original_title: string | null
+          personal_notes: string | null
           personal_rating: number | null
+          place: string | null
+          reconstruction_note: string | null
+          restaurant_name: string | null
           search: unknown
+          servings_label: string | null
+          servings_unit: Database["public"]["Enums"]["servings_unit"]
           source: string | null
+          sources: string[]
           status: Database["public"]["Enums"]["recipe_status"]
+          subcategory: string | null
           tags: string[]
           title: string
           updated_at: string
@@ -790,6 +871,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           category?: string | null
+          collections?: string[]
           cover_media_id?: string | null
           created_at?: string
           cuisine?: string | null
@@ -799,11 +881,25 @@ export type Database = {
           id?: string
           inspiration_note?: string | null
           is_favorite?: boolean
+          is_reconstruction?: boolean
           is_sample?: boolean
+          memories?: string | null
+          memory_date?: string | null
+          open_fields?: string[]
+          original_pages?: Json | null
+          original_title?: string | null
+          personal_notes?: string | null
           personal_rating?: number | null
+          place?: string | null
+          reconstruction_note?: string | null
+          restaurant_name?: string | null
           search?: unknown
+          servings_label?: string | null
+          servings_unit?: Database["public"]["Enums"]["servings_unit"]
           source?: string | null
+          sources?: string[]
           status?: Database["public"]["Enums"]["recipe_status"]
+          subcategory?: string | null
           tags?: string[]
           title: string
           updated_at?: string
@@ -812,6 +908,7 @@ export type Database = {
         Update: {
           archived_at?: string | null
           category?: string | null
+          collections?: string[]
           cover_media_id?: string | null
           created_at?: string
           cuisine?: string | null
@@ -821,11 +918,25 @@ export type Database = {
           id?: string
           inspiration_note?: string | null
           is_favorite?: boolean
+          is_reconstruction?: boolean
           is_sample?: boolean
+          memories?: string | null
+          memory_date?: string | null
+          open_fields?: string[]
+          original_pages?: Json | null
+          original_title?: string | null
+          personal_notes?: string | null
           personal_rating?: number | null
+          place?: string | null
+          reconstruction_note?: string | null
+          restaurant_name?: string | null
           search?: unknown
+          servings_label?: string | null
+          servings_unit?: Database["public"]["Enums"]["servings_unit"]
           source?: string | null
+          sources?: string[]
           status?: Database["public"]["Enums"]["recipe_status"]
+          subcategory?: string | null
           tags?: string[]
           title?: string
           updated_at?: string
@@ -1035,6 +1146,45 @@ export type Database = {
         }
         Relationships: []
       }
+      shopping_items: {
+        Row: {
+          checked: boolean
+          created_at: string
+          id: string
+          name: string
+          note: string | null
+          position: number
+          quantity: number | null
+          sources: Json
+          unit: string | null
+          user_id: string
+        }
+        Insert: {
+          checked?: boolean
+          created_at?: string
+          id?: string
+          name: string
+          note?: string | null
+          position?: number
+          quantity?: number | null
+          sources?: Json
+          unit?: string | null
+          user_id?: string
+        }
+        Update: {
+          checked?: boolean
+          created_at?: string
+          id?: string
+          name?: string
+          note?: string | null
+          position?: number
+          quantity?: number | null
+          sources?: Json
+          unit?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       step_ingredients: {
         Row: {
           ingredient_id: string
@@ -1067,6 +1217,65 @@ export type Database = {
             columns: ["step_id", "user_id"]
             isOneToOne: false
             referencedRelation: "recipe_steps"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      stock_items: {
+        Row: {
+          consumed_at: string | null
+          created_at: string
+          frozen_on: string | null
+          id: string
+          location: string
+          name: string
+          notes: string | null
+          portions: number | null
+          quantity: number | null
+          recipe_id: string | null
+          unit: string | null
+          use_by: string | null
+          user_id: string
+          vacuum: boolean
+        }
+        Insert: {
+          consumed_at?: string | null
+          created_at?: string
+          frozen_on?: string | null
+          id?: string
+          location?: string
+          name: string
+          notes?: string | null
+          portions?: number | null
+          quantity?: number | null
+          recipe_id?: string | null
+          unit?: string | null
+          use_by?: string | null
+          user_id?: string
+          vacuum?: boolean
+        }
+        Update: {
+          consumed_at?: string | null
+          created_at?: string
+          frozen_on?: string | null
+          id?: string
+          location?: string
+          name?: string
+          notes?: string | null
+          portions?: number | null
+          quantity?: number | null
+          recipe_id?: string | null
+          unit?: string | null
+          use_by?: string | null
+          user_id?: string
+          vacuum?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_items_recipe_id_user_id_fkey"
+            columns: ["recipe_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
             referencedColumns: ["id", "user_id"]
           },
         ]
@@ -1162,6 +1371,159 @@ export type Database = {
           },
         ]
       }
+      wine_tastings: {
+        Row: {
+          created_at: string
+          dish: string | null
+          id: string
+          memory: string | null
+          personal_rating: number | null
+          place: string | null
+          recipe_id: string | null
+          restaurant_id: string | null
+          tasted_on: string | null
+          tasting_notes: string | null
+          user_id: string
+          wine_id: string
+        }
+        Insert: {
+          created_at?: string
+          dish?: string | null
+          id?: string
+          memory?: string | null
+          personal_rating?: number | null
+          place?: string | null
+          recipe_id?: string | null
+          restaurant_id?: string | null
+          tasted_on?: string | null
+          tasting_notes?: string | null
+          user_id?: string
+          wine_id: string
+        }
+        Update: {
+          created_at?: string
+          dish?: string | null
+          id?: string
+          memory?: string | null
+          personal_rating?: number | null
+          place?: string | null
+          recipe_id?: string | null
+          restaurant_id?: string | null
+          tasted_on?: string | null
+          tasting_notes?: string | null
+          user_id?: string
+          wine_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wine_tastings_recipe_id_user_id_fkey"
+            columns: ["recipe_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "wine_tastings_restaurant_id_user_id_fkey"
+            columns: ["restaurant_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "wine_tastings_wine_id_user_id_fkey"
+            columns: ["wine_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wines"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      wines: {
+        Row: {
+          appellation: string | null
+          bottles: number | null
+          country: string | null
+          created_at: string
+          currency: string | null
+          drink_from: number | null
+          drink_until: number | null
+          external_ratings: Json
+          grapes: string[]
+          id: string
+          label_media_id: string | null
+          memory: string | null
+          name: string
+          notes: string | null
+          personal_rating: number | null
+          price: number | null
+          producer: string | null
+          region: string | null
+          status: Database["public"]["Enums"]["wine_status"]
+          style: string | null
+          updated_at: string
+          user_id: string
+          vintage: number | null
+        }
+        Insert: {
+          appellation?: string | null
+          bottles?: number | null
+          country?: string | null
+          created_at?: string
+          currency?: string | null
+          drink_from?: number | null
+          drink_until?: number | null
+          external_ratings?: Json
+          grapes?: string[]
+          id?: string
+          label_media_id?: string | null
+          memory?: string | null
+          name: string
+          notes?: string | null
+          personal_rating?: number | null
+          price?: number | null
+          producer?: string | null
+          region?: string | null
+          status?: Database["public"]["Enums"]["wine_status"]
+          style?: string | null
+          updated_at?: string
+          user_id?: string
+          vintage?: number | null
+        }
+        Update: {
+          appellation?: string | null
+          bottles?: number | null
+          country?: string | null
+          created_at?: string
+          currency?: string | null
+          drink_from?: number | null
+          drink_until?: number | null
+          external_ratings?: Json
+          grapes?: string[]
+          id?: string
+          label_media_id?: string | null
+          memory?: string | null
+          name?: string
+          notes?: string | null
+          personal_rating?: number | null
+          price?: number | null
+          producer?: string | null
+          region?: string | null
+          status?: Database["public"]["Enums"]["wine_status"]
+          style?: string | null
+          updated_at?: string
+          user_id?: string
+          vintage?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wines_label_media_id_fkey"
+            columns: ["label_media_id"]
+            isOneToOne: false
+            referencedRelation: "media"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       ai_usage_current_month: {
@@ -1227,6 +1589,7 @@ export type Database = {
         | "visit_course"
         | "inspiration"
         | "menu"
+        | "wine"
       heat_level:
         | "none"
         | "low"
@@ -1259,6 +1622,7 @@ export type Database = {
         | "visited"
         | "favorite"
         | "revisit"
+      servings_unit: "persons" | "pieces"
       version_origin:
         | "manual"
         | "ai_proposal"
@@ -1266,6 +1630,7 @@ export type Database = {
         | "cooking_feedback"
         | "duplicate"
       version_state: "draft" | "proposal" | "active" | "superseded" | "rejected"
+      wine_status: "drunk" | "cellar" | "wishlist"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1423,6 +1788,7 @@ export const Constants = {
         "visit_course",
         "inspiration",
         "menu",
+        "wine",
       ],
       heat_level: [
         "none",
@@ -1459,6 +1825,7 @@ export const Constants = {
         "favorite",
         "revisit",
       ],
+      servings_unit: ["persons", "pieces"],
       version_origin: [
         "manual",
         "ai_proposal",
@@ -1467,6 +1834,7 @@ export const Constants = {
         "duplicate",
       ],
       version_state: ["draft", "proposal", "active", "superseded", "rejected"],
+      wine_status: ["drunk", "cellar", "wishlist"],
     },
   },
 } as const

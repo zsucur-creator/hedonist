@@ -2,9 +2,9 @@ import type { ComponentKind, InspirationKind, MenuStatus, RecipeStatus, Restaura
 
 export const RECIPE_STATUS: Record<RecipeStatus, string> = {
   idea: "Idee",
-  development: "Entwicklung",
+  development: "Entwurf",
   tested: "Getestet",
-  final: "Final",
+  final: "Freigegeben",
 };
 
 export const RESTAURANT_STATUS: Record<RestaurantStatus, string> = {

@@ -99,3 +99,22 @@ do $$ begin
 end $$;
 reset role;
 \echo 'ALL APPROVAL TESTS PASSED'
+
+-- New cookbook tables follow the same rules.
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false) \g /dev/null
+insert into public.wines (name, status) values ('Testwein', 'cellar');
+insert into public.stock_items (name) values ('Vorratssauce');
+insert into public.shopping_items (name) values ('Lauch');
+select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false) \g /dev/null
+do $$ begin
+  assert (select count(*) from public.wines) = 0, 'rejected/other user sees wines';
+  assert (select count(*) from public.stock_items) = 0, 'other user sees stock';
+  begin
+    insert into public.wines (name) values ('x');
+    raise exception 'rejected user inserted wine';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+\echo 'COOKBOOK TABLE TESTS PASSED'

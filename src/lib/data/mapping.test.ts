@@ -11,7 +11,7 @@ function asLoaded(db: ReturnType<typeof emptyDB>): LoadedRows {
   const cv = new Map(currentVersions(db).map((x) => [x.id, x.current_version_id]));
   rows.recipes.forEach((r) => {
     r.current_version_id = cv.get(r.id) ?? null;
-    (r as { cover_media_id: string | null }).cover_media_id = null;
+
   });
   return rows;
 }

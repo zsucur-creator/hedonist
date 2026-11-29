@@ -12,7 +12,8 @@ import { StorageIndicator } from "./storage-indicator";
 import { ThemeSwitch } from "./theme";
 import { Wordmark } from "./wordmark";
 
-const MOBILE_TABS = ["dashboard", "cookbook", "cooking", "restaurants"].map(moduleByKey);
+const MOBILE_TABS = ["dashboard", "recipes", "shopping", "cooking"].map(moduleByKey);
+const SHORT: Record<string, string> = { dashboard: "Start", recipes: "Rezepte", shopping: "Einkauf", cooking: "Kochen" };
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -30,13 +31,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <AuthGate>
-    <div className="min-h-dvh lg:grid lg:grid-cols-[256px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[256px_1fr] print:block">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-surface focus:p-2">
         Zum Inhalt springen
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-4 py-7 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-4 py-7 lg:flex print:hidden">
         <Wordmark withClaim className="px-3" />
         <div className="mt-10 flex-1 overflow-y-auto">
           <ModuleNav />
@@ -49,7 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-background/92 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-background/92 px-4 backdrop-blur lg:hidden print:hidden">
         <Wordmark />
         <button
           onClick={() => setSheetOpen(true)}
@@ -60,14 +61,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
       </header>
 
-      <main id="main" className="min-w-0 px-5 pb-28 pt-8 md:px-10 md:pt-12 lg:px-14 lg:pb-20 xl:px-20">
+      <main id="main" className="min-w-0 px-5 pb-28 pt-8 md:px-10 md:pt-12 lg:px-14 lg:pb-20 xl:px-20 print:p-0">
         <div className="mx-auto max-w-[1180px]">{children}</div>
       </main>
 
       {/* Mobile bottom tabs */}
       <nav
         aria-label="Schnellnavigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden print:hidden"
       >
         {MOBILE_TABS.map((m) => {
           const active = isActive(pathname, m.href);
@@ -80,7 +81,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[10.5px] text-muted", active && "text-foreground")}
             >
               <Icon className="size-5" strokeWidth={active ? 1.9 : 1.5} />
-              {m.label.replace(" Collection", "").replace(" Mode", "")}
+              {SHORT[m.key] ?? m.label}
             </Link>
           );
         })}

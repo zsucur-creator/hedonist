@@ -37,7 +37,7 @@ function NavItem({ m, onNavigate }: { m: ModuleDef; onNavigate?: () => void }) {
 
 /** Grouped module list used by the desktop sidebar and the mobile sheet. */
 export function ModuleNav({ onNavigate }: { onNavigate?: () => void }) {
-  const groups = (["main", "kitchen", "discover"] as const).map((g) => ({
+  const groups = (["main", "cookbook", "kitchen", "discover"] as const).map((g) => ({
     g,
     items: MODULES.filter((m) => m.group === g),
   }));
