@@ -1,6 +1,6 @@
 "use client";
 
-import type { RecipeDraft, WineDraft, WineResearchResult } from "@/lib/ai/schemas";
+import type { PhotoKind, PhotoResult, RecipeDraft, WineDraft, WineResearchResult } from "@/lib/ai/schemas";
 import type { Ingredient, Recipe, RecipeVersion } from "@/lib/data/types";
 import type { Wine } from "@/lib/data/lists";
 import { newId } from "@/lib/utils";
@@ -34,16 +34,29 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return json as T;
 }
 
-export const recipeFromPhoto = (image: { data: string; mediaType: string }, hint: string) =>
-  post<{ draft: RecipeDraft; costChf: number }>("/api/ai/recipe", { image: image.data, mediaType: image.mediaType, hint });
+/** One photo → HEDONIST KI recognises dish, wine or written recipe. `as` forces a task. */
+export const analysePhoto = (image: { data: string; mediaType: string }, hint: string, as?: Exclude<PhotoKind, "other">) =>
+  post<PhotoResult>(`/api/ai/photo${as ? `?as=${as}` : ""}`, { image: image.data, mediaType: image.mediaType, hint });
 
-export const wineFromPhoto = (image: { data: string; mediaType: string }, hint: string) =>
-  post<WineResearchResult>("/api/ai/wine", { image: image.data, mediaType: image.mediaType, hint });
+// Hand-off from the dashboard camera to the HEDONIST KI page.
+let pending: { file: File; hint: string } | null = null;
+export const setPendingPhoto = (file: File, hint: string) => {
+  pending = { file, hint };
+};
+export const takePendingPhoto = () => {
+  const p = pending;
+  pending = null;
+  return p;
+};
 
 const UNITS = new Set(["g", "kg", "ml", "dl", "cl", "l", "EL", "TL", "Stk", "Zehe", "Zweig", "Bund", "Scheibe", "Filet", "Prise"]);
 
-/** Recipe draft → HEDONIST recipe (status «Entwurf», marked as created from a photo). */
-export function draftToRecipe(d: RecipeDraft): Recipe {
+/**
+ * Recipe draft → HEDONIST recipe (status «Entwurf»).
+ * dish: reconstructed from a photo of the dish; recipe_text: transcribed from a written recipe.
+ */
+export function draftToRecipe(d: RecipeDraft, source: "dish" | "recipe_text" = "dish"): Recipe {
+  const transcribed = source === "recipe_text";
   const now = new Date().toISOString();
   const today = now.slice(0, 10).split("-").reverse().join(".");
   const v: RecipeVersion = {
@@ -56,7 +69,7 @@ export function draftToRecipe(d: RecipeDraft): Recipe {
     plating: d.plating || undefined,
     tips: d.tips || undefined,
     winePairing: d.wine_pairing || undefined,
-    changeSummary: "Aus Foto erstellt (HEDONIST KI)",
+    changeSummary: transcribed ? "Aus Foto abgeschrieben (HEDONIST KI)" : "Aus Foto erstellt (HEDONIST KI)",
     createdAt: now,
     components: d.components.map((c, i) => ({
       id: newId(),
@@ -91,10 +104,20 @@ export function draftToRecipe(d: RecipeDraft): Recipe {
     tags: [],
     collections: [],
     servingsUnit: "persons",
-    isReconstruction: true,
-    reconstructionNote: `Aus einem Foto erstellt (HEDONIST KI). Mengen und Schritte sind ein Vorschlag.${d.uncertainties ? ` Unsicher: ${d.uncertainties}` : ""}`,
-    sources: [`Aus Foto erstellt mit HEDONIST KI am ${today}`],
-    openFields: [],
+    isReconstruction: !transcribed,
+    reconstructionNote: transcribed
+      ? undefined
+      : `Aus einem Foto erstellt (HEDONIST KI). Mengen und Schritte sind ein Vorschlag.${d.uncertainties ? ` Unsicher: ${d.uncertainties}` : ""}`,
+    inspirationNote: transcribed && d.uncertainties ? `Beim Abschreiben unsicher: ${d.uncertainties}` : undefined,
+    sources: [transcribed ? `Aus Foto abgeschrieben mit HEDONIST KI am ${today}` : `Aus Foto erstellt mit HEDONIST KI am ${today}`],
+    openFields: transcribed
+      ? [
+          ...(d.plating ? [] : ["Anrichten"]),
+          ...(d.tips ? [] : ["Tipps & Varianten"]),
+          ...(d.wine_pairing ? [] : ["Weinempfehlung"]),
+          ...(d.time_text ? [] : ["Zubereitungszeit"]),
+        ]
+      : [],
     versions: [v],
     currentVersionId: v.id,
     createdAt: now,

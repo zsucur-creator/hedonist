@@ -62,3 +62,11 @@ export interface WineResearchResult {
   researchedAt: string;
   costChf: number;
 }
+
+/** What HEDONIST KI recognised on a photo. */
+export type PhotoKind = "dish" | "wine" | "recipe_text" | "other";
+
+export type PhotoResult =
+  | { kind: "dish" | "recipe_text"; label: string; draft: RecipeDraft; costChf: number }
+  | ({ kind: "wine"; label: string } & WineResearchResult)
+  | { kind: "unclear"; label: string; guess: PhotoKind; costChf: number };

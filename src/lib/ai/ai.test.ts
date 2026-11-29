@@ -43,6 +43,13 @@ describe("HEDONIST KI drafts", () => {
     expect(r.sources[0]).toMatch(/HEDONIST KI/);
   });
 
+  it("marks transcribed recipes as not reconstructed and lists missing parts as open", () => {
+    const r = draftToRecipe({ ...recipeDraft, plating: "", wine_pairing: "", time_text: "" }, "recipe_text");
+    expect(r.isReconstruction).toBe(false);
+    expect(r.openFields).toEqual(["Anrichten", "Weinempfehlung", "Zubereitungszeit"]);
+    expect(r.sources[0]).toMatch(/abgeschrieben/);
+  });
+
   it("keeps rating sources and marks ratings for other vintages", () => {
     const res: WineResearchResult = {
       draft: {

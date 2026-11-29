@@ -1,14 +1,14 @@
 "use client";
 
-import { Camera, ExternalLink, ImageUp, LoaderCircle, RotateCcw, Save, Wine as WineIcon } from "lucide-react";
+import { Camera, ExternalLink, FileText, ImageUp, LoaderCircle, RotateCcw, Save, UtensilsCrossed, Wine as WineIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/section";
-import { draftToRecipe, draftToWine, prepareImage, recipeFromPhoto, wineFromPhoto } from "@/lib/ai/client";
-import type { RecipeDraft, WineResearchResult } from "@/lib/ai/schemas";
+import { analysePhoto, draftToRecipe, draftToWine, prepareImage, setPendingPhoto, takePendingPhoto } from "@/lib/ai/client";
+import type { PhotoKind, RecipeDraft, WineResearchResult } from "@/lib/ai/schemas";
 import { ensureLoaded, type WineStatus, wines } from "@/lib/data/lists";
 import { useSession } from "@/lib/auth/session";
 import { store } from "@/lib/data/store";
@@ -16,19 +16,18 @@ import { formatCHF } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { WINE_STATUS } from "@/components/wine/shared";
 
-type Mode = "recipe" | "wine";
+type Kind = Exclude<PhotoKind, "other">;
 type Phase = { step: "idle" } | { step: "working"; preview: string } | { step: "error"; message: string; preview?: string };
 
 /**
- * Two ways in: take a photo (opens the camera on phones) or upload an
- * existing image (photo library / files). On desktop an image can also be
- * dropped onto the card.
+ * One photo for everything: take a photo (camera on phones) or upload an
+ * existing image. On desktop an image can also be dropped onto the area.
+ * HEDONIST KI then recognises dish, wine or written recipe by itself.
  */
-function PhotoPicker({ mode, onPick, disabled }: { mode: Mode; onPick: (f: File) => void; disabled: boolean }) {
+export function PhotoInput({ onPick, disabled, compact = false }: { onPick: (f: File) => void; disabled?: boolean; compact?: boolean }) {
   const camera = useRef<HTMLInputElement>(null);
   const library = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
-  const recipe = mode === "recipe";
   const handle = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     e.target.value = "";
@@ -48,27 +47,28 @@ function PhotoPicker({ mode, onPick, disabled }: { mode: Mode; onPick: (f: File)
         if (f && !disabled) onPick(f);
       }}
       className={cn(
-        "flex w-full flex-col items-start gap-4 rounded-lg border bg-surface p-6 transition-colors md:p-8",
+        "flex w-full flex-col gap-4 rounded-lg border bg-surface transition-colors",
+        compact ? "p-5 md:p-6" : "p-6 md:p-8",
         dragOver ? "border-accent bg-accent-soft/40" : "border-line",
         disabled && "opacity-50",
       )}
     >
-      <span className="flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
-        {recipe ? <Camera className="size-6" strokeWidth={1.5} /> : <WineIcon className="size-6" strokeWidth={1.5} />}
-      </span>
-      <span>
-        <span className="display block text-3xl">{recipe ? "Gericht → Rezept" : "Wein → Weinwelt"}</span>
-        <span className="mt-2 block text-[14px] leading-relaxed text-muted">
-          {recipe
-            ? "HEDONIST KI erstellt aus einem Foto ein vollständiges Rezept mit Mengen, Schritten, Anrichten und Weinempfehlung. Du prüfst es, bevor es ins Kochbuch kommt."
-            : "Foto des Etiketts: HEDONIST KI erkennt den Wein, recherchiert Rebsorten, Kritikerbewertungen (z. B. Parker) und Preise – jeweils mit Quelle."}
+      <div className="flex items-start gap-4">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
+          <Camera className="size-5" strokeWidth={1.5} />
         </span>
-      </span>
-      <div className="mt-1 flex w-full flex-wrap gap-2">
-        <Button type="button" size="lg" disabled={disabled} onClick={() => camera.current?.click()} className="flex-1">
+        <span>
+          <span className={cn("display block", compact ? "text-2xl" : "text-3xl")}>Foto</span>
+          <span className="mt-1 block text-[13.5px] leading-relaxed text-muted">
+            Gericht, Weinetikett oder geschriebenes Rezept – HEDONIST KI erkennt selbst, was es ist, und bereitet Rezept oder Wein zum Prüfen vor.
+          </span>
+        </span>
+      </div>
+      <div className="flex w-full flex-wrap gap-2">
+        <Button type="button" size="lg" disabled={disabled} onClick={() => camera.current?.click()} className="min-w-[10rem] flex-1">
           <Camera /> Foto aufnehmen
         </Button>
-        <Button type="button" size="lg" variant="outline" disabled={disabled} onClick={() => library.current?.click()} className="flex-1">
+        <Button type="button" size="lg" variant="outline" disabled={disabled} onClick={() => library.current?.click()} className="min-w-[10rem] flex-1">
           <ImageUp /> Bild hochladen
         </Button>
       </div>
@@ -79,36 +79,73 @@ function PhotoPicker({ mode, onPick, disabled }: { mode: Mode; onPick: (f: File)
   );
 }
 
+export function HintField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <label className="block">
+      <span className="text-[13px] font-medium">Zusatzinfo (optional, vor dem Foto eingeben)</span>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="z. B. «im Ristorante LEO gegessen, für 4 Personen» oder «Jahrgang 2019»"
+        className="mt-1.5 h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 text-[15px] focus-visible:border-foreground focus-visible:outline-none"
+      />
+    </label>
+  );
+}
+
+/** Dashboard entry: hands the photo to the HEDONIST KI page, which analyses it. */
+export function QuickPhoto() {
+  const router = useRouter();
+  const [hint, setHint] = useState("");
+  return (
+    <div className="flex flex-col gap-3">
+      <PhotoInput
+        compact
+        onPick={(f) => {
+          setPendingPhoto(f, hint);
+          router.push("/ai?auto=1");
+        }}
+      />
+      <HintField value={hint} onChange={setHint} />
+    </div>
+  );
+}
+
 export function HedonistKi() {
   const router = useRouter();
   const session = useSession();
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [kind, setKind] = useState<Kind | null>(null);
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
   const [hint, setHint] = useState("");
   const [photo, setPhoto] = useState<Blob | null>(null);
+  const [lastFile, setLastFile] = useState<File | null>(null);
+  const [unclear, setUnclear] = useState<{ label: string } | null>(null);
   const [recipe, setRecipe] = useState<RecipeDraft | null>(null);
   const [wine, setWine] = useState<WineResearchResult | null>(null);
   const [cost, setCost] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [wineStatus, setWineStatus] = useState<WineStatus>("cellar");
 
-  async function run(m: Mode, file: File) {
-    setMode(m);
+  async function run(file: File, hintText: string, as?: Kind) {
+    setKind(as ?? null);
     setRecipe(null);
     setWine(null);
+    setUnclear(null);
+    setLastFile(file);
     const preview = URL.createObjectURL(file);
     setPhase({ step: "working", preview });
     try {
       const img = await prepareImage(file);
       setPhoto(img.blob);
-      if (m === "recipe") {
-        const r = await recipeFromPhoto(img, hint);
-        setRecipe(r.draft);
-        setCost(r.costChf);
-      } else {
-        const r = await wineFromPhoto(img, hint);
+      const r = await analysePhoto(img, hintText, as);
+      setCost(r.costChf);
+      if (r.kind === "unclear") setUnclear({ label: r.label });
+      else if (r.kind === "wine") {
+        setKind("wine");
         setWine(r);
-        setCost(r.costChf);
+      } else {
+        setKind(r.kind);
+        setRecipe(r.draft);
       }
       setPhase({ step: "idle" });
     } catch (e) {
@@ -116,8 +153,21 @@ export function HedonistKi() {
     }
   }
 
+  // Photo handed over from the dashboard: start the analysis once after mount.
+  useEffect(() => {
+    const p = takePendingPhoto();
+    if (!p) return;
+    // Not cancelled on cleanup: the pending photo is consumed exactly once.
+    setTimeout(() => {
+      setHint(p.hint);
+      void run(p.file, p.hint);
+    }, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
+  }, []);
+
   function reset() {
-    setMode(null);
+    setKind(null);
+    setUnclear(null);
     setRecipe(null);
     setWine(null);
     setPhoto(null);
@@ -128,7 +178,7 @@ export function HedonistKi() {
     if (!recipe) return;
     setSaving(true);
     try {
-      const r = draftToRecipe(recipe);
+      const r = draftToRecipe(recipe, kind === "recipe_text" ? "recipe_text" : "dish");
       await store.createRecipe(r);
       if (photo) await store.uploadPhotos([new File([photo], "foto.jpg", { type: "image/jpeg" })], r.id, true);
       router.push(`/recipes/${r.id}`);
@@ -155,29 +205,39 @@ export function HedonistKi() {
   }
 
   const working = phase.step === "working";
-  const showResult = recipe || wine;
+  const showResult = recipe || wine || unclear;
 
   return (
     <div className="animate-fade-up">
       <PageHeader eyebrow="HEDONIST KI" title="Fotografieren statt tippen" intro="Ein Foto genügt. Du prüfst das Ergebnis und entscheidest, was gespeichert wird." />
 
       {!showResult && !working && (
-        <>
-          <label className="mb-6 block max-w-2xl">
-            <span className="text-[13px] font-medium">Zusatzinfo (optional, vor dem Foto eingeben)</span>
-            <input
-              value={hint}
-              onChange={(e) => setHint(e.target.value)}
-              placeholder="z. B. «im Ristorante LEO gegessen, für 4 Personen» oder «Jahrgang 2019»"
-              className="mt-1.5 h-12 w-full rounded-md border border-line-strong bg-surface px-3.5 text-[15px] focus-visible:border-foreground focus-visible:outline-none"
-            />
-          </label>
-          <div className="grid gap-4 md:grid-cols-2">
-            <PhotoPicker mode="recipe" onPick={(f) => void run("recipe", f)} disabled={working} />
-            <PhotoPicker mode="wine" onPick={(f) => void run("wine", f)} disabled={working} />
-          </div>
+        <div className="flex max-w-3xl flex-col gap-5">
+          <HintField value={hint} onChange={setHint} />
+          <PhotoInput onPick={(f) => void run(f, hint)} />
+        </div>
+      )}
 
-        </>
+      {unclear && !working && lastFile && (
+        <section className="max-w-3xl rounded-lg border border-line bg-surface p-6">
+          <p className="eyebrow">Nicht eindeutig</p>
+          <p className="display mt-1 text-3xl">Was ist auf dem Foto?</p>
+          {unclear.label && <p className="mt-2 text-[14px] text-muted">Erkannt: {unclear.label}</p>}
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Button onClick={() => void run(lastFile, hint, "dish")}>
+              <UtensilsCrossed /> Gericht
+            </Button>
+            <Button onClick={() => void run(lastFile, hint, "wine")}>
+              <WineIcon /> Wein
+            </Button>
+            <Button onClick={() => void run(lastFile, hint, "recipe_text")}>
+              <FileText /> Geschriebenes Rezept
+            </Button>
+            <Button variant="ghost" onClick={reset}>
+              <RotateCcw /> Anderes Foto
+            </Button>
+          </div>
+        </section>
       )}
 
       {phase.step === "error" && (
@@ -196,9 +256,9 @@ export function HedonistKi() {
           <div>
             <p className="flex items-center gap-2 text-[16px]">
               <LoaderCircle className="size-5 animate-spin" />
-              {mode === "recipe" ? "Rezept wird erstellt …" : "Etikett wird gelesen und der Wein recherchiert …"}
+              {kind === "wine" ? "Etikett wird gelesen und der Wein recherchiert …" : kind === "recipe_text" ? "Rezept wird abgeschrieben …" : kind === "dish" ? "Rezept wird erstellt …" : "HEDONIST KI schaut sich das Foto an …"}
             </p>
-            <p className="mt-2 text-[13.5px] text-muted">{mode === "recipe" ? "Dauert meist 20–40 Sekunden." : "Die Web-Recherche dauert meist 1–2 Minuten."}</p>
+            <p className="mt-2 text-[13.5px] text-muted">{kind === "wine" ? "Die Web-Recherche dauert meist 1–2 Minuten." : "Rezepte dauern meist 20–40 Sekunden, eine Wein-Recherche 1–2 Minuten."}</p>
           </div>
         </div>
       )}
@@ -207,7 +267,7 @@ export function HedonistKi() {
         <section className="mt-2">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="eyebrow">{[recipe.category, recipe.cuisine].filter(Boolean).join(" · ")}</p>
+              <p className="eyebrow">{[kind === "recipe_text" ? "Abgeschriebenes Rezept" : "Rezept aus Foto", recipe.category, recipe.cuisine].filter(Boolean).join(" · ")}</p>
               <h2 className="display mt-1 text-5xl">{recipe.title}</h2>
               {recipe.original_title && <p className="font-serif text-xl italic text-muted">{recipe.original_title}</p>}
               <p className="mt-2 text-[14px] text-muted">{[`${recipe.servings} Personen`, recipe.time_text, `Schwierigkeit ${recipe.difficulty}/5`].join(" · ")}</p>
@@ -222,7 +282,7 @@ export function HedonistKi() {
             </div>
           </div>
           <p className="mt-5 max-w-2xl text-[15px] leading-relaxed">{recipe.description}</p>
-          {recipe.uncertainties && <p className="mt-4 max-w-2xl rounded-md border border-gold/60 bg-gold-soft/40 px-4 py-3 text-[13.5px]">Nicht sicher erkennbar: {recipe.uncertainties}</p>}
+          {recipe.uncertainties && <p className="mt-4 max-w-2xl rounded-md border border-gold/60 bg-gold-soft/40 px-4 py-3 text-[13.5px]">{kind === "recipe_text" ? "Beim Abschreiben unsicher" : "Nicht sicher erkennbar"}: {recipe.uncertainties}</p>}
           <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,340px)_1fr]">
             <div>
               <h3 className="display mb-3 text-2xl">Zutaten</h3>

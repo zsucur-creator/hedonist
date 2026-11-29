@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, NotebookPen, Sparkles, UserPlus } from "lucide-react";
+import { ArrowUpRight, NotebookPen, UserPlus } from "lucide-react";
+import { QuickPhoto } from "@/components/ai/hedonist-ki";
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyHint, SectionHeader } from "@/components/ui/section";
@@ -24,7 +25,7 @@ import { RecipeCard, RecipeRow } from "./recipe-card";
 import { InspirationPanel, MenusPanel, RestaurantsPanel } from "./side-panels";
 import { StatsStrip } from "./stats";
 
-function QuickAction({ href, icon: Icon, title, hint }: { href: string; icon: typeof Sparkles; title: string; hint: string }) {
+function QuickAction({ href, icon: Icon, title, hint }: { href: string; icon: typeof NotebookPen; title: string; hint: string }) {
   return (
     <Link
       href={href}
@@ -100,9 +101,9 @@ export function Dashboard() {
         <h1 className="display mt-3 text-[2.75rem] md:text-7xl">{now ? `${greeting(now)}.` : " "}</h1>
         <p className="mt-3 font-serif text-xl italic text-muted md:text-2xl">Discover. Create. Cook. Experience.</p>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:max-w-3xl">
-          <QuickAction href="/recipes/edit" icon={NotebookPen} title="Neues Rezept" hint="Ins Kochbuch eintragen" />
-          <QuickAction href="/ai" icon={Sparkles} title="Fotografieren" hint="Gericht oder Wein – HEDONIST KI" />
+        <div className="mt-8 grid gap-4 lg:max-w-3xl">
+          <QuickPhoto />
+          <QuickAction href="/recipes/edit" icon={NotebookPen} title="Neues Rezept" hint="Von Hand ins Kochbuch eintragen" />
         </div>
       </header>
 
