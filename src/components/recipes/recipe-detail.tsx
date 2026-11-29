@@ -39,7 +39,7 @@ import { coverFor, RecipePhoto } from "./recipe-photo";
 
 const ORIGIN_LABEL: Record<RecipeVersion["origin"], string> = {
   manual: "Bearbeitet",
-  ai_proposal: "KI-Vorschlag",
+  ai_proposal: "KI-Ergänzung",
   import: "Import",
   cooking_feedback: "Nach dem Kochen",
   duplicate: "Duplikat",

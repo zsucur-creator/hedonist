@@ -1,0 +1,100 @@
+{
+  "_note": "Ergänzungen fehlender Angaben auf Wunsch des Besitzers (29.11.2026): «Entwürfe fertigstellen, alle Gerichte sollten fertig sein». Werden als neue Version (KI-Ergänzung) gespeichert; die Originalfassung bleibt erhalten.",
+  "recipes": {
+    "Pomodoro Ghiacciato & Burrata": { "cuisine": "Italienisch", "difficulty": 1 },
+    "Pan con Tomate – Ibiza-Style": { "cuisine": "Spanisch", "difficulty": 1 },
+    "Mortadella, Stracciatella & Pistazien": { "cuisine": "Italienisch", "difficulty": 1 },
+    "Steinpilze, Mascarpone & Thymian": { "cuisine": "Italienisch", "difficulty": 2 },
+    "Rinds-Carpaccio, Parmesan & Rucola": { "cuisine": "Italienisch", "difficulty": 2 },
+    "Feigen, Ricotta & Prosciutto": { "cuisine": "Italienisch", "difficulty": 1 },
+    "Burrata & schwarzer Trüffel": { "cuisine": "Italienisch", "difficulty": 1 },
+    "Bruschetta alla Puttanesca": { "cuisine": "Italienisch", "difficulty": 1 },
+    "Bruschetta mit Anchoas del Cantábrico": { "cuisine": "Italienisch / Spanisch", "difficulty": 1 },
+
+    "Internationale Gourmet-Kaltplatte": { "difficulty": 1 },
+    "Rinds-Carpaccio nach Art von Nusr-Et": { "difficulty": 3 },
+    "Spaghettoni mit Languste": { "difficulty": 4 },
+
+    "Spaghetti agli Straccetti di Manzo": {
+      "difficulty": 3,
+      "plating": "In vorgewärmten tiefen Tellern mit einer Fleischgabel zu einem hohen Nest drehen. Filetstreifen obenauf und seitlich anlegen, restliche Sauce darüberziehen. Mit frisch gehobeltem Parmesan und grob gemahlenem schwarzem Pfeffer abschliessen; sofort servieren."
+    },
+    "Pilzcrèmesuppe mit Steinpilzen": {
+      "difficulty": 2,
+      "plating": "In vorgewärmten Suppentellern oder Schalen anrichten. Einige separat gebratene Pilzscheiben in die Mitte setzen, einen feinen Tupfer Rahm darübergeben und mit fein geschnittenem Schnittlauch bestreuen."
+    },
+    "Tomatencrèmesuppe mit Basilikum": {
+      "difficulty": 1,
+      "plating": "In vorgewärmte Teller oder Schalen giessen. Einen Löffel Rahm einziehen, mit einigen Tropfen Olivenöl und kleinen Basilikumblättern abschliessen."
+    },
+    "Riblja Supa – dalmatinische Fischsuppe": {
+      "difficulty": 3,
+      "plating": "Klare Brühe in vorgewärmte Schalen schöpfen. Fischstücke und Karottenwürfel locker hineinsetzen, mit Petersilie bestreuen und einen Zitronenschnitz separat dazulegen."
+    },
+    "Kürbiscrèmesuppe mit Kürbiskernöl": {
+      "difficulty": 1,
+      "plating": "In vorgewärmte Teller giessen. Kürbiskernöl in einer feinen Spirale aufträufeln, geröstete Kürbiskerne in die Mitte streuen; optional eine Rahmspirale ziehen."
+    },
+    "Horiatiki – Griechischer Bauernsalat": {
+      "difficulty": 1,
+      "plating": "Gemüse und Oliven locker auf einer grossen, flachen Platte verteilen. Feta als ganzen Block in die Mitte legen, mit Olivenöl beträufeln und mit Oregano bestreuen. Erst am Tisch mischen."
+    },
+    "Orzo-Salat mit Feta und Kalamata-Oliven": {
+      "difficulty": 1,
+      "plating": "In einer flachen Schale oder auf Tellern locker anrichten. Feta und Kräuter erst obenauf verteilen, mit einigen Tropfen Olivenöl und etwas Zitronenabrieb abschliessen."
+    },
+    "Rindstatar Signature": {
+      "difficulty": 2,
+      "plating": "Tatar mit einem Ring (ca. 8 cm) mittig auf gekühlten Tellern anrichten und die Oberfläche glatt streichen. Mit Schnittlauch bestreuen, die gerösteten Brioche-Scheiben daneben anlegen. Sofort servieren."
+    },
+    "Burrata mit dreierlei Tomaten": {
+      "difficulty": 1,
+      "plating": "Tomaten in unterschiedlichen Formen und Farben locker auf flachen Tellern auslegen. Burrata mittig daraufsetzen und erst am Tisch aufschneiden. Basilikumöl darüberträufeln, das geröstete Brot separat reichen."
+    },
+    "Vitello Tonnato – Classico & al Tartufo": {
+      "difficulty": 2,
+      "plating": "Kalbfleisch leicht überlappend und flach auf gekühlten Tellern auslegen. Thunfischsauce grosszügig, aber nicht zu dick darüberziehen. Kapern und Petersilie darüberstreuen; für die Trüffelvariante den Trüffel erst am Tisch darüberhobeln."
+    },
+    "Jakobsmuscheln auf Blumenkohlcrème": {
+      "difficulty": 3,
+      "plating": "Blumenkohlcrème mit einem Löffelrücken als breiten Strich auf vorgewärmte Teller streichen. Je drei Jakobsmuscheln mit der Bratkruste nach oben daraufsetzen und die Nussbutter darüberlöffeln."
+    },
+    "Foie gras mit Feigenchutney & Brioche": {
+      "difficulty": 2,
+      "plating": "Foie-gras-Scheiben kühl auf Teller legen, einen Löffel Feigenchutney daneben setzen. Die warme, geröstete Brioche dazulegen; mit wenig Fleur de Sel und frisch gemahlenem Pfeffer abschliessen."
+    },
+    "Kalbsbries mit Morchelrahmsauce": {
+      "difficulty": 4,
+      "plating": "Morchelrahmsauce als Spiegel in vorgewärmte Teller geben. Das goldbraun gebratene Kalbsbries darauf anrichten und einige Morcheln darumlegen. Sofort servieren, damit die Kruste knusprig bleibt."
+    },
+    "Branzino al Forno mit Rosmarinkartoffeln": {
+      "difficulty": 3,
+      "plating": "Den ganzen Fisch zuerst auf der Platte präsentieren. Danach filetieren, die Filets auf vorgewärmte Teller legen und die Rosmarinkartoffeln daneben anrichten. Mit etwas Bratensaft, Zitronenspalten und frischen Kräutern garnieren."
+    },
+    "Ganzer Saint-Pierre à la Plancha": {
+      "difficulty": 4,
+      "plating": "Die ganzen Petersfische auf einer grossen, vorgewärmten Platte mit dem Plancha-Gemüse präsentieren. Am Tisch filetieren, auf Teller verteilen und erst jetzt mit Kräuteröl und Zitrone vollenden."
+    },
+
+    "Spaghetti alle Cozze – Da Mario, Sursee": {
+      "difficulty": 3,
+      "tips": "Nur geschlossene, intakte Muscheln verwenden; Muscheln, die sich nach dem Garen nicht öffnen, entsorgen.\n\nDen Muschelsud immer durch ein feines Sieb oder Tuch filtern, damit kein Sand in die Sauce gelangt.\n\nSalz erst ganz am Schluss: Der Sud ist bereits salzig.\n\nVariante: mit Vongole statt Miesmuscheln, oder ohne Pelati als «in bianco» mit mehr Weisswein und Petersilie."
+    },
+    "Paccheri del Duca – Ristorante LEO Zürich": {
+      "difficulty": 4,
+      "totalTimeText": "ca. 40 Minuten",
+      "tips": "Die Eigelbmischung nur abseits der Hitze einarbeiten und nicht mehr aufkochen, sonst stockt sie. Die Sauce soll cremig und glänzend sein; bei Bedarf mit wenig Pastawasser verflüssigen.\n\nGuanciale langsam auslassen, damit genug Fett für die Sauce entsteht.\n\nVariante: ohne Rahm, nur mit Eigelb, Käse und Pastawasser – näher an der klassischen Carbonara."
+    },
+    "Schweizer Wurst-Käse-Salat": {
+      "difficulty": 1,
+      "steps": [
+        "Cervelat schälen, längs halbieren und in feine Scheiben oder Streifen schneiden.",
+        "Gruyère in feine Streifen oder kleine Würfel schneiden. Cornichons in Scheiben, rote Zwiebel in feine Ringe schneiden.",
+        "Weissweinessig, Senf, Gurkenwasser und Honig verrühren; Rapsöl einrühren und die Sauce mit Salz und Pfeffer abschmecken.",
+        "Cervelat, Gruyère, Cornichons und Zwiebel mit der Sauce mischen und 10 Minuten ziehen lassen.",
+        "Vor dem Servieren nochmals abschmecken und den Schnittlauch unterheben."
+      ],
+      "plating": "In einer Schale oder auf Tellern anrichten, mit Schnittlauch bestreuen. Nach Wunsch mit etwas Blattsalat und frischem Bauernbrot servieren."
+    }
+  }
+}
