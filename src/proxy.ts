@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
 /** Routes reachable without a session. */
-const PUBLIC = ["/login", "/register", "/forgot-password", "/auth", "/terms"];
+// /api routes authenticate themselves and answer with JSON errors.
+const PUBLIC = ["/login", "/register", "/forgot-password", "/auth", "/terms", "/api"];
 
 /**
  * Refreshes the Supabase session cookie and redirects signed-out visitors
