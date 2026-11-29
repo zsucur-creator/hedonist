@@ -1,99 +1,105 @@
 /**
- * Local-mode persistence (PROTOTYPE STORAGE).
- *
- * Until a Supabase project is connected, HEDONIST keeps all data in this
- * browser's localStorage. Data is real and persistent on this device, but
- * it is NOT synced, NOT backed up and is lost if browser data is cleared.
- * The UI shows this clearly («Lokaler Modus») and offers JSON export.
- *
- * The store is a tiny external store compatible with useSyncExternalStore.
+ * Client-side cache of the signed-in user's data, persisted in Supabase.
+ * Reads come from this cache; every write goes to the database first and
+ * then reloads, so the UI never shows unsaved state as saved.
  */
+import { addSampleData } from "./sample";
+import { deleteAll, deleteSample, insertDB, loadDB } from "./remote";
 import { emptyDB, type HedonistDB } from "./types";
-import { parseDB } from "./schema";
 
-const STORAGE_KEY = "hedonist:db:v1";
+export type StoreState = {
+  phase: "idle" | "loading" | "ready" | "error";
+  busy: boolean;
+  error: string | null;
+  userId: string | null;
+};
 
 type Listener = () => void;
 
-export type StoreError = { kind: "quota" | "corrupt" | "unavailable"; message: string } | null;
-
-class LocalStore {
+class CloudStore {
   private db: HedonistDB = emptyDB();
-  private loaded = false;
+  private state: StoreState = { phase: "idle", busy: false, error: null, userId: null };
   private listeners = new Set<Listener>();
-  private error: StoreError = null;
-
-  private ensureLoaded() {
-    if (this.loaded || typeof window === "undefined") return;
-    this.loaded = true;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = parseDB(JSON.parse(raw));
-        if (parsed.ok) this.db = parsed.db;
-        else {
-          // Keep the unreadable payload so nothing is silently destroyed.
-          window.localStorage.setItem(`${STORAGE_KEY}:corrupt:${Date.now()}`, raw);
-          this.error = { kind: "corrupt", message: `Gespeicherte Daten konnten nicht gelesen werden: ${parsed.error}` };
-        }
-      }
-    } catch {
-      this.error = { kind: "unavailable", message: "Der lokale Speicher dieses Browsers ist nicht verfügbar." };
-    }
-    window.addEventListener("storage", (e) => {
-      if (e.key !== STORAGE_KEY || e.newValue == null) return;
-      const parsed = parseDB(JSON.parse(e.newValue));
-      if (parsed.ok) {
-        this.db = parsed.db;
-        this.emit();
-      }
-    });
-  }
-
-  getSnapshot = (): HedonistDB => {
-    this.ensureLoaded();
-    return this.db;
-  };
-
-  getServerSnapshot = (): HedonistDB => SERVER_SNAPSHOT;
-
-  getError = (): StoreError => this.error;
+  private loadSeq = 0;
 
   subscribe = (fn: Listener) => {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
   };
+  getSnapshot = () => this.db;
+  getServerSnapshot = () => SERVER_DB;
+  getState = () => this.state;
+  getServerState = () => SERVER_STATE;
 
   private emit() {
     this.listeners.forEach((l) => l());
   }
-
-  /** Immutable update: the mutator receives a deep copy. */
-  update(mutator: (draft: HedonistDB) => void): void {
-    this.ensureLoaded();
-    const draft = structuredClone(this.db);
-    mutator(draft);
-    this.replace(draft);
+  private setState(patch: Partial<StoreState>) {
+    this.state = { ...this.state, ...patch };
+    this.emit();
   }
 
-  replace(next: HedonistDB): void {
-    this.ensureLoaded();
+  async load(userId: string) {
+    const seq = ++this.loadSeq;
+    if (this.state.userId !== userId) this.db = emptyDB();
+    this.setState({ phase: "loading", userId, error: null });
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      this.error = null;
+      const db = await loadDB(userId);
+      if (seq !== this.loadSeq) return;
+      this.db = db;
+      this.setState({ phase: "ready" });
     } catch (e) {
-      const quota = e instanceof DOMException && e.name === "QuotaExceededError";
-      this.error = quota
-        ? { kind: "quota", message: "Der lokale Speicher ist voll. Bitte exportiere deine Daten." }
-        : { kind: "unavailable", message: "Speichern im Browser ist fehlgeschlagen." };
-      this.emit();
-      throw e;
+      if (seq !== this.loadSeq) return;
+      this.setState({ phase: "error", error: (e as Error).message });
     }
-    this.db = next;
-    this.emit();
+  }
+
+  ensureLoaded(userId: string) {
+    if (this.state.userId !== userId || this.state.phase === "idle") void this.load(userId);
+  }
+
+  private async mutate(fn: (userId: string) => Promise<void>) {
+    const userId = this.state.userId;
+    if (!userId) throw new Error("Nicht angemeldet");
+    this.setState({ busy: true, error: null });
+    try {
+      await fn(userId);
+    } catch (e) {
+      this.setState({ error: (e as Error).message });
+      throw e;
+    } finally {
+      await this.load(userId);
+      this.setState({ busy: false });
+    }
+  }
+
+  addSample() {
+    return this.mutate(async (uid) => {
+      const db = emptyDB();
+      addSampleData(db);
+      await insertDB(db, uid);
+    });
+  }
+  removeSample() {
+    return this.mutate((uid) => deleteSample(uid));
+  }
+  /** Replaces all data with an imported backup. */
+  replaceAll(next: HedonistDB) {
+    return this.mutate(async (uid) => {
+      await deleteAll(uid);
+      await insertDB(next, uid);
+    });
+  }
+  /** Adds data (e.g. from the former browser-only storage) next to existing data. */
+  append(next: HedonistDB) {
+    return this.mutate((uid) => insertDB(next, uid));
+  }
+  reset() {
+    return this.mutate((uid) => deleteAll(uid));
   }
 }
 
-const SERVER_SNAPSHOT = emptyDB();
+const SERVER_DB = emptyDB();
+const SERVER_STATE: StoreState = { phase: "idle", busy: false, error: null, userId: null };
 
-export const store = new LocalStore();
+export const store = new CloudStore();

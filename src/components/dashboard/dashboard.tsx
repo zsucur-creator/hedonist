@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowUpRight, NotebookPen, Sparkles } from "lucide-react";
+import { ArrowUpRight, NotebookPen, Sparkles, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyHint, SectionHeader } from "@/components/ui/section";
-import { useDB, useNow } from "@/lib/data/hooks";
-import { addSampleData } from "@/lib/data/sample";
+import { useMembers } from "@/lib/auth/admin";
+import { useDB, useNow, useStoreState } from "@/lib/data/hooks";
 import {
   computeStats,
   favoriteRecipes,
@@ -43,28 +43,50 @@ function QuickAction({ href, icon: Icon, title, hint }: { href: string; icon: ty
 }
 
 function Onboarding() {
+  const { busy, error } = useStoreState();
   return (
     <section className="animate-fade-up rounded-lg border border-line bg-surface p-6 md:p-10">
       <p className="eyebrow">Erste Schritte</p>
       <h2 className="display mt-2 text-3xl md:text-4xl">Dein HEDONIST ist noch leer.</h2>
       <p className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-muted">
         Hier erscheinen bald deine Rezeptentwicklungen, Lieblingsgerichte, geplanten Menüs und Restaurants. Um die Oberfläche
-        schon jetzt zu erkunden, kannst du Beispieldaten laden. Sie sind überall als «Beispiel» markiert und lassen sich in
-        den Einstellungen mit einem Klick wieder entfernen.
+        schon jetzt zu erkunden, kannst du fiktive Beispieldaten laden. Sie sind überall als «Beispiel» markiert und lassen
+        sich in den Einstellungen mit einem Klick wieder entfernen.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button onClick={() => store.update(addSampleData)}>Beispieldaten laden</Button>
+        <Button disabled={busy} onClick={() => void store.addSample().catch(() => {})}>
+          {busy ? "Wird geladen …" : "Beispieldaten laden"}
+        </Button>
         <ButtonLink href="/settings#daten" variant="outline">
           Backup importieren
         </ButtonLink>
       </div>
+      {error && <p className="mt-4 text-[13px] text-danger">{error}</p>}
     </section>
+  );
+}
+
+function AccessRequestsBanner() {
+  const { pending } = useMembers();
+  if (!pending.length) return null;
+  return (
+    <Link
+      href="/settings#mitglieder"
+      className="flex items-center gap-4 rounded-lg border border-gold/60 bg-gold-soft/50 px-5 py-4 transition-colors hover:bg-gold-soft"
+    >
+      <UserPlus className="size-5 shrink-0 text-foreground" strokeWidth={1.6} />
+      <span className="flex-1 text-[14.5px]">
+        {pending.length === 1 ? "1 Person wartet" : `${pending.length} Personen warten`} auf deine Freigabe.
+      </span>
+      <ArrowUpRight className="size-4 text-muted" />
+    </Link>
   );
 }
 
 export function Dashboard() {
   const db = useDB();
   const now = useNow();
+  const { phase } = useStoreState();
 
   const recent = recentRecipes(db);
   const favorites = favoriteRecipes(db);
@@ -83,7 +105,13 @@ export function Dashboard() {
         </div>
       </header>
 
-      {!now ? null : isEmpty(db) ? (
+      <AccessRequestsBanner />
+
+      {!now || phase === "idle" || (phase === "loading" && isEmpty(db)) ? (
+        <p className="eyebrow animate-pulse">Daten werden geladen …</p>
+      ) : phase === "error" && isEmpty(db) ? (
+        <p className="text-[14px] text-danger">Deine Daten konnten nicht geladen werden. Bitte lade die Seite neu.</p>
+      ) : isEmpty(db) ? (
         <Onboarding />
       ) : (
         <>

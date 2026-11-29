@@ -4,19 +4,19 @@ import { useSyncExternalStore } from "react";
 import { store } from "./store";
 import type { HedonistDB } from "./types";
 
-/** Whole local database. Returns an empty DB during SSR and before hydration. */
+/** The signed-in user's data (empty during SSR and while loading). */
 export function useDB(): HedonistDB {
   return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+}
+
+export function useStoreState() {
+  return useSyncExternalStore(store.subscribe, store.getState, store.getServerState);
 }
 
 const noop = () => () => {};
 /** true once running in the browser (after hydration). */
 export function useHydrated(): boolean {
   return useSyncExternalStore(noop, () => true, () => false);
-}
-
-export function useStoreError() {
-  return useSyncExternalStore(store.subscribe, store.getError, () => null);
 }
 
 // ---------- Current time (client only, ticks every minute) ----------

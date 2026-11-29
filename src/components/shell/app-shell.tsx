@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { moduleByKey } from "@/lib/modules";
 import { cn } from "@/lib/utils";
+import { AuthGate } from "./auth-gate";
 import { isActive, ModuleNav, SettingsNavItem } from "./nav";
 import { StorageIndicator } from "./storage-indicator";
 import { ThemeSwitch } from "./theme";
@@ -28,6 +29,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const moreActive = !MOBILE_TABS.some((m) => isActive(pathname, m.href));
 
   return (
+    <AuthGate>
     <div className="min-h-dvh lg:grid lg:grid-cols-[256px_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-surface focus:p-2">
         Zum Inhalt springen
@@ -116,5 +118,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </dialog>
     </div>
+    </AuthGate>
   );
 }

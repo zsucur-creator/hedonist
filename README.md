@@ -4,25 +4,25 @@
 
 Persönliche Web-App für Rezeptentwicklung, Kochen, Restaurants und kulinarische Inspiration.
 
-## Status (Version 0.1 – Phase 1 «Foundation»)
+## Status (Version 0.2 – Phase 1 «Foundation» + Cloud & Zugang)
 
 | Bereich | Status | Hinweis |
 |---|---|---|
-| Designsystem (Farben, Typografie, Light/Dark, Komponenten) | **implementiert** | `src/app/globals.css`, `src/components/ui` |
-| Navigation (Sidebar Desktop, Tab-Bar + Menü Mobile) | **implementiert** | `src/components/shell` |
-| Dashboard | **implementiert** | liest echte, gespeicherte Daten |
-| Settings (Darstellung, Backup Export/Import, Beispieldaten, Reset) | **implementiert** | |
-| Datenbankschema Supabase/PostgreSQL inkl. Row Level Security | **implementiert, getestet** | `supabase/migrations`, Tests in `supabase/tests` |
-| Datenspeicherung | **Prototyp: lokaler Modus** | Daten nur im Browser (localStorage), überall als «Lokaler Modus» gekennzeichnet |
-| Login, Cloud-Sync, Bilder | geplant | sobald ein Supabase-Projekt verbunden ist |
+| Designsystem, Navigation, Dashboard, Settings | **implementiert** | |
+| Supabase (Projekt `hedonist`, Region Zürich) | **live** | Schema, RLS, Storage, Auth |
+| Login, Registrierung, Passwort zurücksetzen | **implementiert, E2E-getestet** | E-Mail + Passwort (min. 10 Zeichen) |
+| Zugangsfreigabe | **implementiert, E2E-getestet** | Owner (`app_config.owner_email`) ist Admin; neue Konten warten auf Freigabe |
+| Admin-Leseansicht aller Mitglieder | **implementiert, E2E-getestet** | nur lesen, per RLS erzwungen; in den Nutzungsbedingungen offengelegt |
+| Nutzungsbedingungen mit Zustimmung | **implementiert** | Version + Zeitpunkt in `profiles` |
+| Cloud-Speicherung aller Daten | **implementiert, E2E-getestet** | Browser-Speicher aus Phase 1 kann in den Einstellungen übernommen werden |
+| Hosting (Vercel) | offen | Zugang benötigt |
 | Recipe Studio, Cookbook | geplant – Phase 2 | |
 | Cooking Mode | geplant – Phase 3 | |
 | Restaurant Collection, Karte | geplant – Phase 4 | |
 | HEDONIST AI, Inspiration | geplant – Phase 5 | |
 | Menu Studio, Einkaufsliste, Bild/Sprache, PWA offline | geplant – Phase 6 | |
 
-Geplante Module zeigen eine ehrliche Platzhalterseite mit dem geplanten Umfang. Es gibt keine simulierten Funktionen.
-Beispieldaten sind fiktiv, als «Beispiel» markiert und mit einem Klick entfernbar. Beispielrestaurants tragen bewusst keine Auszeichnungen.
+Geplante Module zeigen eine ehrliche Platzhalterseite. Es gibt keine simulierten Funktionen.
 
 ## Entwicklung
 
@@ -33,7 +33,10 @@ npm test           # Unit-Tests (Formatierung, Selektoren, Backup)
 npm run typecheck
 npm run lint
 npm run build
+npm run test:db    # Datenbanktests (lokales PostgreSQL, siehe unten)
 ```
+
+`.env.local` (siehe `.env.example`) enthält nur öffentliche Werte (Supabase-URL und Publishable Key).
 
 Datenbanktests (benötigen ein lokales PostgreSQL ≥ 15):
 
@@ -61,7 +64,9 @@ Weitere Tabellen: `cooking_sessions`, `restaurants`, `restaurant_awards` (immer 
 
 ## Entscheidungen (Phase 1)
 
-1. **Lokaler Modus statt Attrappe:** Ohne Supabase-Zugang speichert die App echt im Browser, mit Export/Import als Backup. Der Wechsel auf Supabase ändert die Datenschicht, nicht die UI.
+1. **Datenschicht:** Die App hält die Daten des angemeldeten Kontos als Cache im Browser (`store.ts`); jede Änderung wird zuerst in Supabase gespeichert und danach neu geladen. Alle Abfragen filtern explizit nach `user_id`, weil Admins per RLS alle Zeilen lesen dürfen.
+6. **Zugang:** E-Mail-Bestätigung ist deaktiviert, die Freigabe durch den Admin ist die eigentliche Sperre. Das Owner-Konto wurde vorab angelegt, damit niemand die Owner-Adresse registrieren kann.
+7. **Proxy (`src/proxy.ts`):** leitet abgemeldete Besucher auf `/login`; das ist nur eine optimistische Prüfung, die Sicherheit liegt in RLS.
 2. **Composite Foreign Keys `(parent_id, user_id)`** in allen Untertabellen: Datensätze können nie an fremde Elterndatensätze gehängt werden, auch nicht bei Fehlern in der App.
 3. **Kontrast:** Olive (#747C60) erreicht auf Ivory nur 3,9:1. Für kleinen Text wird ein abgeleitetes Olive (#5C634B, 5,6:1) verwendet. Muted Gold ist im Light Mode nur dekorativ.
 4. **Zeitabhängige Inhalte** (Begrüssung, Datum) werden nur im Browser berechnet (`useNow`), nie ins statische HTML eingebacken.

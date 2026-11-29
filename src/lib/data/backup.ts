@@ -1,6 +1,5 @@
 import { parseDB } from "./schema";
-import { store } from "./store";
-import { emptyDB, type HedonistDB } from "./types";
+import type { HedonistDB } from "./types";
 
 export interface ExportFile {
   app: "HEDONIST";
@@ -32,8 +31,4 @@ export function readImport(text: string): { ok: true; db: HedonistDB } | { ok: f
   }
   const payload = json && typeof json === "object" && "data" in json ? (json as ExportFile).data : json;
   return parseDB(payload);
-}
-
-export function resetAll() {
-  store.replace(emptyDB());
 }
