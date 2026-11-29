@@ -15,7 +15,7 @@ Persönliche Web-App für Rezeptentwicklung, Kochen, Restaurants und kulinarisch
 | Admin-Leseansicht aller Mitglieder | **implementiert, E2E-getestet** | nur lesen, per RLS erzwungen; in den Nutzungsbedingungen offengelegt |
 | Nutzungsbedingungen mit Zustimmung | **implementiert** | Version + Zeitpunkt in `profiles` |
 | Cloud-Speicherung aller Daten | **implementiert, E2E-getestet** | Browser-Speicher aus Phase 1 kann in den Einstellungen übernommen werden |
-| Hosting (Vercel) | offen | Zugang benötigt |
+| Hosting (Vercel) | **live** | https://hedonist-pink.vercel.app – Produktion öffentlich (App-Login), Previews durch Vercel geschützt; Deploy: `npx vercel deploy --prod` |
 | Recipe Studio, Cookbook | geplant – Phase 2 | |
 | Cooking Mode | geplant – Phase 3 | |
 | Restaurant Collection, Karte | geplant – Phase 4 | |
