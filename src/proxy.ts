@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 /** Routes reachable without a session. */
 // /api routes authenticate themselves and answer with JSON errors.
-const PUBLIC = ["/login", "/register", "/forgot-password", "/auth", "/terms", "/api"];
+const PUBLIC = ["/login", "/register", "/forgot-password", "/auth", "/api"];
 
 /**
  * Refreshes the Supabase session cookie and redirects signed-out visitors

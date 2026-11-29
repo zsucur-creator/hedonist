@@ -6,13 +6,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input } from "@/components/ui/field";
 import { authErrorMessage } from "@/lib/auth/errors";
-import { TERMS_VERSION } from "@/lib/legal/terms";
 import { supabase } from "@/lib/supabase/client";
 
 export function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [accepted, setAccepted] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,15 +21,10 @@ export function RegisterForm() {
       setError("Die Passwörter stimmen nicht überein.");
       return;
     }
-    if (!accepted) {
-      setError("Bitte bestätige die Nutzungsbedingungen.");
-      return;
-    }
     setPending(true);
     const { data, error } = await supabase().auth.signUp({
       email: String(form.get("email")).trim(),
       password,
-      options: { data: { terms_version: TERMS_VERSION } },
     });
     if (error) {
       setError(authErrorMessage(error.message));
@@ -54,7 +47,7 @@ export function RegisterForm() {
       <p className="eyebrow">Zugang beantragen</p>
       <h1 className="display mt-2 text-5xl">Registrieren</h1>
       <p className="mt-3 text-[14px] leading-relaxed text-muted">
-        HEDONIST ist eine private Anwendung. Nach der Registrierung wird dein Zugang vom Administrator geprüft und freigeschaltet.
+        HEDONIST ist eine private Anwendung. Nach der Registrierung wird dein Zugang vom Administrator geprüft und freigeschaltet. Der Administrator kann die Inhalte aller Mitglieder einsehen.
       </p>
       <form onSubmit={(e) => void onSubmit(e)} className="mt-8 flex flex-col gap-4">
         <Field label="E-Mail">
@@ -66,23 +59,8 @@ export function RegisterForm() {
         <Field label="Passwort wiederholen">
           <Input name="password2" type="password" autoComplete="new-password" minLength={10} required />
         </Field>
-        <label className="mt-1 flex items-start gap-3 text-[13.5px] leading-relaxed">
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={(e) => setAccepted(e.target.checked)}
-            className="mt-1 size-4 shrink-0 accent-[var(--accent-ink)]"
-          />
-          <span>
-            Ich akzeptiere die{" "}
-            <Link href="/terms" target="_blank" className="text-accent-ink underline underline-offset-2">
-              Nutzungsbedingungen
-            </Link>{" "}
-            und nehme insbesondere zur Kenntnis, dass der Administrator <strong>alle meine Inhalte einsehen</strong> kann.
-          </span>
-        </label>
         {error && <FormMessage>{error}</FormMessage>}
-        <Button type="submit" size="lg" disabled={pending || !accepted} className="mt-2">
+        <Button type="submit" size="lg" disabled={pending} className="mt-2">
           {pending ? "Wird gesendet …" : "Zugang beantragen"}
         </Button>
       </form>

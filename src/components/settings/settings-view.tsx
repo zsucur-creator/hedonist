@@ -78,16 +78,12 @@ function MembersSection() {
                 <p className="truncate text-[15px]">{m.email}</p>
                 <p className="mt-0.5 text-[12.5px] text-muted tabular">
                   Registriert {formatDate(m.created_at)}
-                  {" · "}
-                  {m.terms_accepted_at
-                    ? `Nutzungsbedingungen akzeptiert (${formatDate(m.terms_accepted_at)})`
-                    : "Nutzungsbedingungen nicht bestätigt"}
                 </p>
               </div>
               <Badge tone={m.status === "approved" ? "accent" : m.status === "pending" ? "gold" : "outline"}>{ACCESS_LABEL[m.status]}</Badge>
               <div className="flex gap-2">
                 {m.status !== "approved" && (
-                  <Button size="sm" disabled={working === m.id || !m.terms_accepted_at} onClick={() => void decide(m.id, "approved")}>
+                  <Button size="sm" disabled={working === m.id} onClick={() => void decide(m.id, "approved")}>
                     <Check /> Freigeben
                   </Button>
                 )}
@@ -443,10 +439,7 @@ export function SettingsView() {
           ))}
         </ul>
         <p className="mt-3 text-[12px] text-muted">
-          Stand {now ? formatDate(now) : "–"} · Version 0.2 (Phase 1 – Foundation, Cloud & Zugang) ·{" "}
-          <Link href="/terms" className="underline underline-offset-2">
-            Nutzungsbedingungen
-          </Link>
+          Stand {now ? formatDate(now) : "–"} · Version 0.2 (Phase 1 – Foundation, Cloud & Zugang)
         </p>
       </Section>
     </div>
