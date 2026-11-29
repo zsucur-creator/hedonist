@@ -8,6 +8,9 @@ insert into auth.users values
 do $$ begin
   assert (select count(*) from public.profiles) = 2, 'profiles not auto-created';
 end $$;
+-- Both test users are approved for the data-isolation tests (see approval_test.sql for the gate itself).
+update public.profiles set status = 'approved' where id in
+  ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222');
 
 -- ---------- User A creates data
 set role authenticated;

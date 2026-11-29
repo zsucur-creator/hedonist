@@ -10,3 +10,4 @@ for f in ../migrations/*.sql; do
   psql -q -v ON_ERROR_STOP=1 -d $DB -f "$f"
 done
 psql -q -v ON_ERROR_STOP=1 -d $DB -f rls_test.sql
+psql -q -v ON_ERROR_STOP=1 -d $DB -f approval_test.sql
