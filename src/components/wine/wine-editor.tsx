@@ -26,7 +26,7 @@ function Block({ title, intro, children }: { title: string; intro?: string; chil
   );
 }
 
-type Form = Omit<Wine, "id" | "created_at" | "updated_at" | "label_media_id">;
+type Form = Omit<Wine, "id" | "created_at" | "updated_at" | "label_media_id" | "research">;
 
 const empty: Form = {
   producer: null,
@@ -69,6 +69,7 @@ function WineForm({ existing }: { existing?: Wine }) {
     delete rest.created_at;
     delete rest.updated_at;
     delete rest.label_media_id;
+    delete rest.research;
     return rest as Form;
   });
   const [error, setError] = useState<string | null>(null);

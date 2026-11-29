@@ -218,6 +218,52 @@ function WineView({ wine }: { wine: Wine }) {
             </ol>
           )}
 
+          {wine.research && (
+            <div className="mt-10 border-t border-line pt-6">
+              <h3 className="eyebrow mb-2">
+                Recherche HEDONIST KI{wine.research.researched_at ? ` · Stand ${formatDate(wine.research.researched_at)}` : ""}
+              </h3>
+              {wine.research.description && <p className="whitespace-pre-line text-[15px] leading-relaxed">{wine.research.description}</p>}
+              {wine.research.food_pairing && (
+                <p className="mt-3 text-[14.5px]">
+                  <span className="font-medium">Passt zu: </span>
+                  {wine.research.food_pairing}
+                </p>
+              )}
+              {(wine.research.prices ?? []).length > 0 && (
+                <>
+                  <p className="mb-1 mt-5 text-[12px] font-medium text-muted">Marktpreise</p>
+                  <ul className="divide-y divide-line border-y border-line text-[14px]">
+                    {(wine.research.prices ?? []).map((p, i) => (
+                      <li key={i} className="flex items-baseline gap-3 py-2">
+                        <span className="w-28 shrink-0 font-medium tabular">{p.currency === "CHF" ? formatCHF(p.amount) : `${p.currency} ${p.amount}`}</span>
+                        <a href={p.url} target="_blank" rel="noreferrer" className="flex-1 underline decoration-line-strong underline-offset-2">
+                          {p.seller}
+                        </a>
+                        {p.note && <span className="text-[12px] text-muted">{p.note}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {wine.research.uncertainties && <p className="mt-4 text-[13px] text-muted">Offen: {wine.research.uncertainties}</p>}
+              {(wine.research.sources ?? []).length > 0 && (
+                <details className="mt-4 text-[13px]">
+                  <summary className="cursor-pointer text-accent-ink">Quellen ({wine.research.sources!.length})</summary>
+                  <ul className="mt-2 flex flex-col gap-1">
+                    {wine.research.sources!.map((s) => (
+                      <li key={s.url}>
+                        <a href={s.url} target="_blank" rel="noreferrer" className="hover:underline">
+                          {s.title || s.url}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          )}
+
           {(wine.notes || wine.memory) && (
             <div className="mt-10 border-t border-line pt-6">
               {wine.notes && (

@@ -180,19 +180,13 @@ export const MODULES: ModuleDef[] = [
   {
     key: "ai",
     href: "/ai",
-    label: "HEDONIST AI",
-    description: "Executive Chef, Sous-Chef und Concierge",
+    label: "HEDONIST KI",
+    description: "Gericht oder Wein fotografieren",
     icon: Sparkles,
     group: "main",
-    status: "planned",
+    status: "available",
     phase: 5,
-    scope: [
-      "Claude API, ausschliesslich serverseitig (kein Schlüssel im Browser)",
-      "Kontext aus deinen Rezepten, Besuchen und Inspirationen",
-      "Klare Trennung: gespeicherte Fakten · externe Quellen · Empfehlungen",
-      "Vorschläge als prüfbare Rezeptversion, nie als stilles Überschreiben",
-      "Monatliches Kostenlimit",
-    ],
+    scope: [],
   },
   {
     key: "settings",

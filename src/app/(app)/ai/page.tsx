@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PlannedModule } from "@/components/shell/planned-module";
+import { HedonistKi } from "@/components/ai/hedonist-ki";
 
-export const metadata: Metadata = { title: "HEDONIST AI" };
+export const metadata: Metadata = { title: "HEDONIST KI" };
 
-export default function Page() {
-  return <PlannedModule moduleKey="ai" />;
+export default function AiPage() {
+  return <HedonistKi />;
 }

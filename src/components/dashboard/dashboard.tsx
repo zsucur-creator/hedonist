@@ -102,7 +102,7 @@ export function Dashboard() {
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:max-w-3xl">
           <QuickAction href="/recipes/edit" icon={NotebookPen} title="Neues Rezept" hint="Ins Kochbuch eintragen" />
-          <QuickAction href="/ai" icon={Sparkles} title="Sous-Chef fragen" hint="HEDONIST AI" />
+          <QuickAction href="/ai" icon={Sparkles} title="Fotografieren" hint="Gericht oder Wein – HEDONIST KI" />
         </div>
       </header>
 

@@ -1458,6 +1458,7 @@ export type Database = {
           price: number | null
           producer: string | null
           region: string | null
+          research: Json | null
           status: Database["public"]["Enums"]["wine_status"]
           style: string | null
           updated_at: string
@@ -1483,6 +1484,7 @@ export type Database = {
           price?: number | null
           producer?: string | null
           region?: string | null
+          research?: Json | null
           status?: Database["public"]["Enums"]["wine_status"]
           style?: string | null
           updated_at?: string
@@ -1508,6 +1510,7 @@ export type Database = {
           price?: number | null
           producer?: string | null
           region?: string | null
+          research?: Json | null
           status?: Database["public"]["Enums"]["wine_status"]
           style?: string | null
           updated_at?: string

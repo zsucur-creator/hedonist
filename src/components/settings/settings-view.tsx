@@ -2,7 +2,8 @@
 
 import { Check, Cloud, Download, Eye, KeyRound, LogOut, Map, Sparkles, Upload, X } from "lucide-react";
 import Link from "next/link";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
 import { ThemeSwitch } from "@/components/shell/theme";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -106,6 +107,52 @@ function MembersSection() {
         </ul>
       )}
     </Section>
+  );
+}
+
+function AiStatus() {
+  const [s, setS] = useState<{ configured: boolean; spentChf: number; budgetChf: number } | null>(null);
+  const [budget, setBudget] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  useEffect(() => {
+    fetch("/api/ai/status")
+      .then((r) => r.json())
+      .then((j) => {
+        if (j && typeof j.budgetChf === "number") {
+          setS(j);
+          setBudget(String(j.budgetChf));
+        }
+      })
+      .catch(() => {});
+  }, []);
+  async function saveBudget() {
+    const value = Number(budget.replace(",", "."));
+    if (!(value >= 0)) return setMsg("Bitte einen gültigen Betrag eingeben.");
+    const { data } = await supabase().auth.getUser();
+    const { error } = await supabase().from("profiles").update({ ai_monthly_budget_chf: value }).eq("id", data.user!.id);
+    setMsg(error ? error.message : "Budget gespeichert.");
+    if (!error && s) setS({ ...s, budgetChf: value });
+  }
+  return (
+    <li className="flex flex-wrap items-start gap-4 py-4">
+      <Sparkles className="mt-0.5 size-[18px] shrink-0 text-muted" strokeWidth={1.6} />
+      <div className="min-w-0 flex-1">
+        <p className="text-[15px]">HEDONIST KI (Claude)</p>
+        <p className="mt-0.5 text-[13px] text-muted">Gericht und Wein fotografieren. Kosten pro Anfrage meist CHF 0.05–0.40.</p>
+        {s && (
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px]">
+            <span className="tabular">Diesen Monat: {formatCHF(s.spentChf)} von</span>
+            <input value={budget} onChange={(e) => setBudget(e.target.value)} inputMode="decimal" className="h-8 w-20 rounded-md border border-line-strong bg-surface px-2 tabular" aria-label="Monatsbudget CHF" />
+            <span>CHF</span>
+            <Button size="sm" variant="outline" onClick={() => void saveBudget()}>
+              Speichern
+            </Button>
+            {msg && <span className="text-muted">{msg}</span>}
+          </div>
+        )}
+      </div>
+      <Badge tone={s?.configured ? "accent" : "outline"}>{s ? (s.configured ? "Aktiv" : "Schlüssel fehlt") : "…"}</Badge>
+    </li>
   );
 }
 
@@ -307,7 +354,7 @@ export function SettingsView() {
       <Section title="Verbindungen" intro="Externe Dienste. API-Schlüssel werden ausschliesslich serverseitig verwaltet, nie im Browser.">
         <ul className="divide-y divide-line border-y border-line">
           <Row icon={Cloud} title="Supabase" detail="Datenbank, Login und Bildspeicher in Zürich." status={<Badge tone="accent">Verbunden</Badge>} />
-          <Row icon={Sparkles} title="Claude API" detail="HEDONIST AI und Sous-Chef, mit monatlichem Kostenlimit." status={<Badge tone="gold">Phase 5</Badge>} />
+          <AiStatus />
           <Row icon={Map} title="Karten (MapLibre)" detail="Kartenansicht der Restaurant Collection." status={<Badge tone="gold">Phase 4</Badge>} />
         </ul>
       </Section>

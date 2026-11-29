@@ -166,8 +166,19 @@ export interface Wine {
   notes: string | null;
   memory: string | null;
   label_media_id: string | null;
+  /** Web research by HEDONIST KI (description, prices, sources). */
+  research: WineResearch | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface WineResearch {
+  description?: string;
+  food_pairing?: string | null;
+  prices?: { amount: number; currency: string; seller: string; url: string; note: string | null }[];
+  sources?: { title: string; url: string }[];
+  uncertainties?: string;
+  researched_at?: string;
 }
 
 export interface WineTasting {

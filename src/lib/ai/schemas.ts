@@ -1,0 +1,64 @@
+/** Shared result schemas for HEDONIST KI (used on server and client). */
+import { z } from "zod/v4";
+
+export const RECIPE_CATEGORIES = ["Vorspeisen", "Suppen", "Salate", "Pasta", "Fleisch", "Fisch & Meeresfrüchte", "Beilagen", "Desserts", "Getränke", "Vorratssaucen"] as const;
+
+export const RecipeDraftSchema = z.object({
+  is_food: z.boolean().describe("false, wenn auf dem Foto kein Gericht zu erkennen ist"),
+  title: z.string(),
+  original_title: z.string().nullable(),
+  category: z.enum(RECIPE_CATEGORIES),
+  cuisine: z.string().nullable(),
+  description: z.string(),
+  servings: z.number().int(),
+  time_text: z.string(),
+  difficulty: z.number().int().describe("1 (einfach) bis 5 (anspruchsvoll)"),
+  components: z.array(
+    z.object({
+      name: z.string(),
+      ingredients: z.array(
+        z.object({
+          quantity: z.number().nullable(),
+          quantity_max: z.number().nullable(),
+          unit: z.string().nullable().describe("g, kg, ml, l, EL, TL, Stk, Zehe, Zweig, Bund, Prise oder null"),
+          name: z.string(),
+          preparation: z.string().nullable(),
+          optional: z.boolean(),
+        }),
+      ),
+      steps: z.array(z.string()),
+    }),
+  ),
+  plating: z.string(),
+  tips: z.string(),
+  wine_pairing: z.string(),
+  uncertainties: z.string().describe("Was auf dem Foto nicht sicher erkennbar ist"),
+});
+export type RecipeDraft = z.infer<typeof RecipeDraftSchema>;
+
+export const WineDraftSchema = z.object({
+  is_wine: z.boolean(),
+  producer: z.string().nullable(),
+  name: z.string(),
+  vintage: z.number().int().nullable(),
+  country: z.string().nullable(),
+  region: z.string().nullable(),
+  appellation: z.string().nullable(),
+  grapes: z.array(z.string()),
+  style: z.string().nullable(),
+  description: z.string().describe("Beschreibung des Weins aus den Quellen, Deutsch (Schweiz)"),
+  drink_from: z.number().int().nullable(),
+  drink_until: z.number().int().nullable(),
+  external_ratings: z.array(z.object({ source: z.string(), score: z.string(), vintage: z.number().int().nullable(), url: z.string() })),
+  prices: z.array(z.object({ amount: z.number(), currency: z.string(), seller: z.string(), url: z.string(), note: z.string().nullable() })),
+  food_pairing: z.string().nullable(),
+  uncertainties: z.string(),
+});
+export type WineDraft = z.infer<typeof WineDraftSchema>;
+
+export interface WineResearchResult {
+  draft: WineDraft;
+  sources: { title: string; url: string }[];
+  researchedAt: string;
+  costChf: number;
+}
