@@ -7,7 +7,12 @@ import { newId } from "@/lib/utils";
 
 /** Downscales a photo to max 1600 px (JPEG) so uploads stay small and fast. */
 export async function prepareImage(file: File): Promise<{ data: string; mediaType: "image/jpeg"; blob: Blob }> {
-  const bitmap = await createImageBitmap(file);
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("Dieses Bildformat kann der Browser nicht lesen. Bitte ein JPEG- oder PNG-Bild verwenden.");
+  }
   const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);

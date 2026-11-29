@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, ExternalLink, LoaderCircle, RotateCcw, Save, Wine as WineIcon } from "lucide-react";
+import { Camera, ExternalLink, ImageUp, LoaderCircle, RotateCcw, Save, Wine as WineIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -19,40 +19,63 @@ import { WINE_STATUS } from "@/components/wine/shared";
 type Mode = "recipe" | "wine";
 type Phase = { step: "idle" } | { step: "working"; preview: string } | { step: "error"; message: string; preview?: string };
 
+/**
+ * Two ways in: take a photo (opens the camera on phones) or upload an
+ * existing image (photo library / files). On desktop an image can also be
+ * dropped onto the card.
+ */
 function PhotoPicker({ mode, onPick, disabled }: { mode: Mode; onPick: (f: File) => void; disabled: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
+  const [dragOver, setDragOver] = useState(false);
   const recipe = mode === "recipe";
+  const handle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (f) onPick(f);
+  };
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={() => input.current?.click()}
-      className="group flex w-full flex-col items-start gap-4 rounded-lg border border-line bg-surface p-6 text-left transition-colors hover:border-line-strong hover:bg-sunken disabled:opacity-50 md:p-8"
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDragOver(true);
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragOver(false);
+        const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/"));
+        if (f && !disabled) onPick(f);
+      }}
+      className={cn(
+        "flex w-full flex-col items-start gap-4 rounded-lg border bg-surface p-6 transition-colors md:p-8",
+        dragOver ? "border-accent bg-accent-soft/40" : "border-line",
+        disabled && "opacity-50",
+      )}
     >
       <span className="flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent-ink">
         {recipe ? <Camera className="size-6" strokeWidth={1.5} /> : <WineIcon className="size-6" strokeWidth={1.5} />}
       </span>
       <span>
-        <span className="display block text-3xl">{recipe ? "Gericht fotografieren" : "Wein fotografieren"}</span>
+        <span className="display block text-3xl">{recipe ? "Gericht → Rezept" : "Wein → Weinwelt"}</span>
         <span className="mt-2 block text-[14px] leading-relaxed text-muted">
           {recipe
-            ? "HEDONIST KI erstellt daraus ein vollständiges Rezept mit Mengen, Schritten, Anrichten und Weinempfehlung. Du prüfst es, bevor es ins Kochbuch kommt."
-            : "Fotografiere das Etikett. HEDONIST KI erkennt den Wein, recherchiert Rebsorten, Kritikerbewertungen (z. B. Parker) und Preise – jeweils mit Quelle."}
+            ? "HEDONIST KI erstellt aus einem Foto ein vollständiges Rezept mit Mengen, Schritten, Anrichten und Weinempfehlung. Du prüfst es, bevor es ins Kochbuch kommt."
+            : "Foto des Etiketts: HEDONIST KI erkennt den Wein, recherchiert Rebsorten, Kritikerbewertungen (z. B. Parker) und Preise – jeweils mit Quelle."}
         </span>
       </span>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) onPick(f);
-        }}
-      />
-    </button>
+      <div className="mt-1 flex w-full flex-wrap gap-2">
+        <Button type="button" size="lg" disabled={disabled} onClick={() => camera.current?.click()} className="flex-1">
+          <Camera /> Foto aufnehmen
+        </Button>
+        <Button type="button" size="lg" variant="outline" disabled={disabled} onClick={() => library.current?.click()} className="flex-1">
+          <ImageUp /> Bild hochladen
+        </Button>
+      </div>
+      <p className="hidden text-[12px] text-muted md:block">Oder ein Bild hierher ziehen.</p>
+      <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={handle} />
+      <input ref={library} type="file" accept="image/*" className="hidden" onChange={handle} />
+    </div>
   );
 }
 
