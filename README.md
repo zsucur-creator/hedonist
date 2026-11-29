@@ -83,8 +83,9 @@ Weitere Tabellen: `cooking_sessions`, `restaurants`, `restaurant_awards` (immer 
 
 ## Backup-Konzept
 
-- Jetzt: manueller JSON-Export/-Import in Settings (validiert, ersetzt erst nach Bestätigung). Unlesbare gespeicherte Daten werden nicht gelöscht, sondern unter einem separaten Schlüssel aufbewahrt.
-- Mit Supabase: tägliche Datenbank-Backups (Supabase, je nach Plan), zusätzlich Export aus der App.
+- **Code:** privates GitHub-Repository. Vercel ist verbunden: jeder Push auf `main` wird automatisch veröffentlicht.
+- **Daten, automatisch:** Vercel Cron (`vercel.json`, sonntags 02:17 UTC) ruft `/api/cron/backup` auf und schreibt pro Konto eine vollständige JSON-Kopie aller Tabellen in den privaten Bucket `backups` (`<userId>/hedonist-<Datum>.json`); die letzten 12 bleiben. Liste, Download und «Jetzt sichern» unter Einstellungen → Daten & Backup. Fotos bleiben im Bucket `media` (die Kopie enthält die Verweise).
+- **Daten, manuell:** JSON-Export/-Import in Settings (validiert, ersetzt erst nach Bestätigung).
 
 ## Risiken, Kosten, Einschränkungen
 
