@@ -131,3 +131,120 @@ export const useStock = () => useTable(stock);
 export async function ensureLoaded<T extends Row>(cache: TableCache<T>, userId: string) {
   if (!cache.loaded) await cache.load(userId);
 }
+
+// ---------------------------------------------------------------------------
+// Wine world
+// ---------------------------------------------------------------------------
+
+export type WineStatus = "drunk" | "cellar" | "wishlist";
+
+export interface ExternalRating {
+  source: string;
+  score: string;
+  url?: string;
+  checked_on?: string;
+}
+
+export interface Wine {
+  id: string;
+  producer: string | null;
+  name: string;
+  vintage: number | null;
+  country: string | null;
+  region: string | null;
+  appellation: string | null;
+  grapes: string[];
+  style: string | null;
+  status: WineStatus;
+  bottles: number | null;
+  price: number | null;
+  currency: string | null;
+  drink_from: number | null;
+  drink_until: number | null;
+  personal_rating: number | null;
+  external_ratings: ExternalRating[];
+  notes: string | null;
+  memory: string | null;
+  label_media_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WineTasting {
+  id: string;
+  wine_id: string;
+  tasted_on: string | null;
+  place: string | null;
+  restaurant_id: string | null;
+  dish: string | null;
+  recipe_id: string | null;
+  tasting_notes: string | null;
+  personal_rating: number | null;
+  memory: string | null;
+  created_at: string;
+}
+
+export interface RecipeWine {
+  id: string; // synthetic: `${recipe_id}:${wine_id}`
+  recipe_id: string;
+  wine_id: string;
+  note: string | null;
+}
+
+export const wines = new TableCache<Wine>("wines", "created_at");
+export const tastings = new TableCache<WineTasting>("wine_tastings", "tasted_on");
+
+/** recipe_wines has a composite key; small dedicated cache. */
+class RecipeWineCache {
+  items: RecipeWine[] = [];
+  loaded = false;
+  private userId: string | null = null;
+  private listeners = new Set<() => void>();
+  subscribe = (fn: () => void) => {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  };
+  snapshot = () => this.items;
+  private emit() {
+    this.items = [...this.items];
+    this.listeners.forEach((l) => l());
+  }
+  async load(userId: string) {
+    this.userId = userId;
+    const { data, error } = await sb().from("recipe_wines").select("*").eq("user_id", userId);
+    if (!error) {
+      this.items = ((data ?? []) as Omit<RecipeWine, "id">[]).map((r) => ({ ...r, id: `${r.recipe_id}:${r.wine_id}` }));
+      this.loaded = true;
+    }
+    this.emit();
+  }
+  ensure(userId: string) {
+    if (!this.loaded || this.userId !== userId) void this.load(userId);
+  }
+  async link(recipeId: string, wineId: string, note?: string) {
+    if (!this.userId) throw new Error("Nicht angemeldet");
+    if (this.items.some((i) => i.recipe_id === recipeId && i.wine_id === wineId)) return;
+    const { error } = await sb().from("recipe_wines").insert({ recipe_id: recipeId, wine_id: wineId, note: note ?? null, user_id: this.userId });
+    if (error) throw new Error(error.message);
+    this.items.push({ id: `${recipeId}:${wineId}`, recipe_id: recipeId, wine_id: wineId, note: note ?? null });
+    this.emit();
+  }
+  async unlink(recipeId: string, wineId: string) {
+    if (!this.userId) throw new Error("Nicht angemeldet");
+    const { error } = await sb().from("recipe_wines").delete().eq("recipe_id", recipeId).eq("wine_id", wineId).eq("user_id", this.userId);
+    if (error) throw new Error(error.message);
+    this.items = this.items.filter((i) => !(i.recipe_id === recipeId && i.wine_id === wineId));
+    this.emit();
+  }
+}
+export const recipeWines = new RecipeWineCache();
+
+export const useWines = () => useTable(wines);
+export const useTastings = () => useTable(tastings);
+export function useRecipeWines(): RecipeWine[] {
+  const session = useSession();
+  useEffect(() => {
+    if (session.status === "signedIn") recipeWines.ensure(session.userId);
+  }, [session]);
+  return useSyncExternalStore(recipeWines.subscribe, recipeWines.snapshot, () => EMPTY as unknown as RecipeWine[]);
+}

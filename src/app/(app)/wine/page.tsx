@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PlannedModule } from "@/components/shell/planned-module";
+import { Suspense } from "react";
+import { WineList } from "@/components/wine/wine-list";
 
 export const metadata: Metadata = { title: "Meine Weinwelt" };
 
 export default function WinePage() {
-  return <PlannedModule moduleKey="wine" />;
+  return (
+    <Suspense>
+      <WineList />
+    </Suspense>
+  );
 }

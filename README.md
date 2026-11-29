@@ -25,7 +25,8 @@ Persönliche Web-App für Rezeptentwicklung, Kochen, Restaurants und kulinarisch
 | Vorräte (Tiefkühl, Vorratssaucen) | **implementiert, E2E-getestet** | |
 | Drucken / PDF (Rezept und ganzes Kochbuch mit Inhaltsverzeichnis) | **implementiert** | über den Druckdialog des Browsers |
 | Import der 30 HEDONIST-Rezepte | **erledigt** | `scripts/import_hedonist_json.py`, Originaltext pro Rezept gespeichert |
-| Weinwelt | Datenmodell bereit, Oberfläche geplant | Tabellen `wines`, `wine_tastings`, `recipe_wines` |
+| Meine Weinwelt: Keller / getrunken / Wunschliste, Verkostungen, Trinkfenster, Etikett, Rezept-Verknüpfung, externe Bewertungen nur mit Quelle | **implementiert, E2E-getestet** | `/wine` |
+| Fotos aus dem PowerPoint-Kochbuch | **erledigt** | `scripts/load-pptx-photos.ts`; KI-Bilder laut Kochbuch gekennzeichnet |
 | Restaurant Collection, Karte | geplant – Phase 4 | |
 | HEDONIST AI, Inspiration | geplant – Phase 5 | |
 | Menu Studio, Einkaufsliste, Bild/Sprache, PWA offline | geplant – Phase 6 | |

@@ -156,6 +156,10 @@ class CloudStore {
       }
     });
   }
+  /** Wine label photo (replaces the previous label as cover). */
+  uploadWineLabel(file: File, wineId: string) {
+    return this.mutate((uid) => uploadRecipePhoto(file, wineId, uid, "cover", 0, "wine"));
+  }
   setCover(mediaId: string, recipeId: string) {
     return this.mutate((uid) => setCoverPhoto(mediaId, recipeId, uid));
   }

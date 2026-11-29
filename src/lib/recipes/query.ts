@@ -1,5 +1,6 @@
 /** Search, category matching and sorting for the cookbook. */
 import type { Recipe } from "@/lib/data/types";
+import { CATEGORIES } from "@/lib/modules";
 import { currentVersion } from "./shopping";
 
 const SUB_TO_CATEGORY: Record<string, string> = {
@@ -24,6 +25,8 @@ export function recipeCategories(r: Recipe): string[] {
   if (r.category) out.add(r.category);
   for (const x of [r.subcategory, ...r.tags]) {
     if (!x) continue;
+    // A tag that is itself a category name («Fleisch», «Fisch & Meeresfrüchte»).
+    if ((CATEGORIES as readonly string[]).includes(x)) out.add(x);
     const mapped = SUB_TO_CATEGORY[x.toLowerCase()];
     if (mapped) out.add(mapped);
   }

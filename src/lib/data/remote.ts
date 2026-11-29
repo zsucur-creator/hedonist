@@ -189,15 +189,15 @@ export async function loadMedia(userId: string): Promise<MediaItem[]> {
   }));
 }
 
-export async function uploadRecipePhoto(file: File, recipeId: string, userId: string, role: "cover" | "gallery", position: number): Promise<void> {
+export async function uploadRecipePhoto(file: File, recipeId: string, userId: string, role: "cover" | "gallery", position: number, entity: "recipe" | "wine" = "recipe"): Promise<void> {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const path = `${userId}/recipe/${recipeId}/${crypto.randomUUID()}.${ext}`;
+  const path = `${userId}/${entity}/${recipeId}/${crypto.randomUUID()}.${ext}`;
   const { error: up } = await sb().storage.from("media").upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
   if (up) fail("Foto hochladen", up);
   if (role === "cover") {
-    await sb().from("media").update({ role: "gallery" }).eq("user_id", userId).eq("entity", "recipe").eq("entity_id", recipeId).eq("role", "cover");
+    await sb().from("media").update({ role: "gallery" }).eq("user_id", userId).eq("entity", entity).eq("entity_id", recipeId).eq("role", "cover");
   }
-  const { error } = await sb().from("media").insert({ user_id: userId, entity: "recipe", entity_id: recipeId, role, storage_path: path, position });
+  const { error } = await sb().from("media").insert({ user_id: userId, entity, entity_id: recipeId, role, storage_path: path, position });
   if (error) fail("Foto speichern", error);
 }
 

@@ -128,3 +128,11 @@ describe("stock dates", () => {
     expect(addMonths("2026-11-15", 2)).toBe("2027-01-15");
   });
 });
+
+describe("category tags", () => {
+  it("treats tags named like a category as that category", async () => {
+    const { recipeCategories: rc } = await import("./query");
+    const r = { title: "Branzino", category: "Hauptgänge", tags: ["Fisch & Meeresfrüchte"], versions: [], collections: [] } as unknown as Recipe;
+    expect(rc(r)).toEqual(["Hauptgänge", "Fisch & Meeresfrüchte"]);
+  });
+});

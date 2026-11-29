@@ -136,7 +136,7 @@ export const MODULES: ModuleDef[] = [
     description: "Getrunken, im Keller, Wunschliste",
     icon: Wine,
     group: "discover",
-    status: "planned",
+    status: "available",
     phase: 4,
     scope: [
       "Weine mit Produzent, Jahrgang, Herkunft, Rebsorten und Trinkfenster",

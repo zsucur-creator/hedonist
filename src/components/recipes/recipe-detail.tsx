@@ -24,6 +24,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyHint } from "@/components/ui/section";
 import { useSession } from "@/lib/auth/session";
 import { useDB, useMedia, useStoreState } from "@/lib/data/hooks";
+import { useRecipeWines, useWines } from "@/lib/data/lists";
 import { store } from "@/lib/data/store";
 import type { Recipe, RecipeStatus, RecipeVersion } from "@/lib/data/types";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -196,6 +197,9 @@ function RecipeView({
   const [stockServings, setStockServings] = useState(version.stockBatch?.servings ?? 12);
   const fileInput = useRef<HTMLInputElement>(null);
 
+  const allWines = useWines();
+  const wineLinks = useRecipeWines();
+  const myWines = wineLinks.filter((l) => l.recipe_id === recipe.id).map((l) => allWines.find((w) => w.id === l.wine_id)).filter((w) => !!w);
   const photos = media.filter((m) => m.entity === "recipe" && m.entityId === recipe.id);
   const cover = coverFor(media, recipe.id);
   const [shownId, setShownId] = useState<string | null>(null);
@@ -490,9 +494,23 @@ function RecipeView({
               <Prose text={version.tips} />
             </Section>
           )}
-          {version.winePairing && (
+          {(version.winePairing || myWines.length > 0) && (
             <Section title="Passender Wein">
-              <Prose text={version.winePairing} />
+              {version.winePairing && <Prose text={version.winePairing} />}
+              {myWines.length > 0 && (
+                <div className={version.winePairing ? "mt-4" : ""}>
+                  <p className="mb-1.5 text-[12px] font-medium text-muted">Aus meiner Weinwelt</p>
+                  <ul className="flex flex-wrap gap-2">
+                    {myWines.map((w) => (
+                      <li key={w.id}>
+                        <Link href={`/wine/${w.id}`} className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1 text-[13.5px] hover:border-foreground">
+                          {[w.producer, w.name, w.vintage].filter(Boolean).join(" ")}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </Section>
           )}
           {version.makeAhead && (
